@@ -4,6 +4,7 @@ using Enfo.Domain.EnforcementOrders.Specs;
 using Enfo.Domain.LegalAuthorities;
 using Enfo.Domain.LegalAuthorities.Resources;
 using Enfo.Domain.Pagination;
+using Enfo.WebApp.Models;
 using Enfo.WebApp.Platform.AppConfiguration;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -13,30 +14,23 @@ namespace Enfo.WebApp.Pages.Admin;
 public class Search(IEnforcementOrderRepository repository, ILegalAuthorityRepository legalAuthority)
     : PageModel
 {
-    public EnforcementOrderAdminSpec Spec { get; set; }
-    public PaginatedResult<EnforcementOrderAdminSummaryView> OrdersList { get; private set; }
+    public EnforcementOrderAdminSpec Spec { get; set; } = null!;
+    public PaginatedResult<EnforcementOrderAdminSummaryView> SearchResults { get; private set; } = null!;
+    public PaginatedResultsDisplay ResultsDisplay => new(Spec, SearchResults);
+    public SelectList LegalAuthoritiesSelectList { get; private set; } = null!;
     public bool ShowResults { get; private set; }
 
-    // Select Lists
-    public SelectList LegalAuthoritiesSelectList { get; private set; }
-
-    public async Task OnGetAsync()
-    {
-        Spec = new EnforcementOrderAdminSpec();
-        LegalAuthoritiesSelectList = await GetLegalAuthoritiesSelectList();
-    }
+    public async Task OnGetAsync() => await GetLegalAuthoritiesSelectListAsync();
 
     public async Task OnGetSearchAsync(EnforcementOrderAdminSpec spec, [FromQuery] int p = 1)
     {
-        spec.TrimAll();
-        Spec = spec;
-        OrdersList = await repository.ListAdminAsync(spec, new PaginationSpec(p, GlobalConstants.PageSize));
-        LegalAuthoritiesSelectList = await GetLegalAuthoritiesSelectList();
+        Spec = spec.TrimAll();
+        SearchResults = await repository.ListAdminAsync(spec, new PaginationSpec(p, GlobalConstants.PageSize));
+        await GetLegalAuthoritiesSelectListAsync();
         ShowResults = true;
     }
 
-    private async Task<SelectList> GetLegalAuthoritiesSelectList() =>
-        new(await legalAuthority.ListAsync(),
-            nameof(LegalAuthorityViewDto.Id),
-            nameof(LegalAuthorityViewDto.AuthorityName));
+    private async Task<SelectList> GetLegalAuthoritiesSelectListAsync() =>
+        LegalAuthoritiesSelectList = new SelectList(await legalAuthority.ListAsync(),
+            nameof(LegalAuthorityViewDto.Id), nameof(LegalAuthorityViewDto.AuthorityName));
 }

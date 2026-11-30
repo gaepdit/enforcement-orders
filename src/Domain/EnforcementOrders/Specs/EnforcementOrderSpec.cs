@@ -22,13 +22,13 @@ public record EnforcementOrderSpec : ISearchDto
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.DateSearch, ApplyFormatInEditMode = true)]
     [SwaggerSchema(Format = "date")]
-    public DateTime? FromDate { get; set; }
+    public DateOnly? FromDate { get; set; }
 
     [Display(Name = "Ending Date")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.DateSearch, ApplyFormatInEditMode = true)]
     [SwaggerSchema(Format = "date")]
-    public DateTime? TillDate { get; set; }
+    public DateOnly? TillDate { get; set; }
 
     [DisplayName("Order Status")]
     public ActivityState Status { get; set; } = ActivityState.All;

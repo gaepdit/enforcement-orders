@@ -21,8 +21,7 @@
         <a asp-page="/Support">EPD-IT support</a>.
     </p>
     <div asp-validation-summary="All" class="alert alert-danger d-flex align-items-center" role="alert">
-        <partial name="Shared/_AppIconsPartial" model="@AppIcon.WarningIcon" view-data="new ViewDataDictionary(ViewData)"
-                 view-data-CssClass="@("me-2")" />
+        <partial name="Shared/_AppIconsPartial" model="@AppIcon.WarningIcon" />
     </div>
 }
 

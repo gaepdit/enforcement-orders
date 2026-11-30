@@ -4,7 +4,7 @@
 @using Enfo.WebApp.Platform.PageModelHelpers
 @model Search
 @{
-    ViewData["Title"] = "Search Enforcement Orders";
+    ViewData["Title"] = "Search Public Enforcement Orders";
 }
 
 <div class="container-full">
@@ -15,8 +15,10 @@
             <div class="col-auto d-print-none ms-2">
                 <a asp-page="/Admin/Search"
                    class="link-underline link-underline-opacity-25 link-underline-opacity-100-hover link-offset-2">
-                    <partial name="Shared/_AppIconsPartial" model="@AppIcon.Badge" />
-                    Go to admin search
+                    @* @formatter:off *@
+                    <partial name="Shared/_AppIconsPartial" model="@AppIcon.Badge"
+                             view-data="new ViewDataDictionary(ViewData)" view-data-CssClass="@("me-2")" />Go to admin search
+                    @* @formatter:on  *@
                 </a>
             </div>
         }
@@ -75,11 +77,11 @@
                     <div class="col-md mb-3">
                         <div class="input-group">
                             <div class="form-floating">
-                                <input asp-for="Spec.FromDate" class="form-control" />
+                                <input asp-for="Spec.FromDate" name="@nameof(Model.Spec.FromDate)" class="form-control" />
                                 <label asp-for="Spec.FromDate" class="form-label"></label>
                             </div>
                             <div class="form-floating">
-                                <input asp-for="Spec.TillDate" class="form-control" />
+                                <input asp-for="Spec.TillDate" name="@nameof(Model.Spec.TillDate)" class="form-control" />
                                 <label asp-for="Spec.TillDate" class="form-label"></label>
                             </div>
                         </div>
@@ -107,7 +109,7 @@
         else
         {
             <div class="table-responsive-md">
-                <table class="table table-collapsible" aria-label="User search results">
+                <table class="table table-hover mb-0 table-collapsible" aria-label="User search results">
                     <caption class="caption-top">
                         <partial name="Shared/_PaginationNavAndCount" model="Model.ResultsDisplay" />
                     </caption>

@@ -14,9 +14,10 @@
             <div class="col-auto d-print-none ms-2">
                 <a asp-page="/Admin/Details" asp-route-id="@Model.Item.Id"
                    class="link-underline link-underline-opacity-25 link-underline-opacity-100-hover link-offset-2">
+                    @* @formatter:off *@
                     <partial name="Shared/_AppIconsPartial" model="@AppIcon.Badge"
-                             view-data="new ViewDataDictionary(ViewData)" view-data-CssClass="@("me-2")" />
-                    Go to admin view
+                             view-data="new ViewDataDictionary(ViewData)" view-data-CssClass="@("me-2")" />Go to admin search
+                    @* @formatter:on  *@
                 </a>
             </div>
         }
@@ -101,8 +102,8 @@
                         <li class="mb-3">
                             <a asp-page="/Attachment" asp-route-id="@item.Id.ToString()" asp-route-fileName="@item.FileName"
                                class="text-decoration-hover link-offset-2 no-external-link" target="_blank">
-                                <partial name="Shared/_AppIconsPartial" model="@AppIcon.Pdf"
-                                         view-data="new ViewDataDictionary(ViewData)" view-data-CssClass="@("me-1")" />@item.FileName
+                                <partial name="Shared/_AppIconsPartial" model="@AppIcon.Pdf" />
+                                @item.FileName
                             </a>
                             (@Html.DisplayFor(m => item.Size), uploaded @Html.DisplayFor(m => item.DateUploaded))
                         </li>

@@ -28,9 +28,12 @@ public static class EnforcementOrderFilters
 
     internal static IQueryable<EnforcementOrder> FilterByDateRange(
         [NotNull] this IQueryable<EnforcementOrder> query,
-        DateTime? fromDate, DateTime? tillDate, ActivityState status)
+        DateOnly? fromInput, DateOnly? tillInput, ActivityState status)
     {
-        if (fromDate is null && tillDate is null) return query;
+        if (fromInput is null && tillInput is null) return query;
+
+        DateTime? fromDate = fromInput?.ToDateTime(TimeOnly.MinValue);
+        DateTime? tillDate = tillInput?.ToDateTime(TimeOnly.MinValue);
 
         return status switch
         {
@@ -39,8 +42,8 @@ public static class EnforcementOrderFilters
             ActivityState.All when fromDate is null =>
                 query.Where(e => e.ProposedOrderPostedDate <= tillDate || e.ExecutedDate <= tillDate),
             ActivityState.All =>
-                query.Where(e => e.ProposedOrderPostedDate >= fromDate && e.ProposedOrderPostedDate <= tillDate
-                                 || e.ExecutedDate >= fromDate && e.ExecutedDate <= tillDate),
+                query.Where(e => e.ProposedOrderPostedDate >= fromDate && e.ProposedOrderPostedDate <= tillDate ||
+                                 e.ExecutedDate >= fromDate && e.ExecutedDate <= tillDate),
             ActivityState.Executed when tillDate is null =>
                 query.Where(e => e.ExecutedDate >= fromDate),
             ActivityState.Executed when fromDate is null =>
