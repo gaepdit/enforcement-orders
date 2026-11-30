@@ -14,9 +14,12 @@ public class EnforcementOrderDetailedView : EnforcementOrderSummaryView
         Cause = item.Cause;
         Requirements = item.Requirements;
         SettlementAmount = item.SettlementAmount;
-        CommentContact = item.CommentContactId.HasValue &&
-                         item.GetIsPublicProposedOrder &&
-                         item.CommentPeriodClosesDate.HasValue &&
+        CommentContact = item is
+                         {
+                             CommentContactId: not null,
+                             GetIsPublicProposedOrder: true,
+                             CommentPeriodClosesDate: not null,
+                         } &&
                          item.CommentPeriodClosesDate >= DateTime.Today
             ? new EpdContactViewDto(item.CommentContact)
             : null;
@@ -24,15 +27,18 @@ public class EnforcementOrderDetailedView : EnforcementOrderSummaryView
         HearingDate = item.HearingDate;
         HearingLocation = item.HearingLocation;
         HearingCommentPeriodClosesDate = item.HearingCommentPeriodClosesDate;
-        HearingContact = item.HearingContactId.HasValue &&
-                         item.HearingCommentPeriodClosesDate.HasValue &&
+        HearingContact = item is
+                         {
+                             HearingContactId: not null,
+                             HearingCommentPeriodClosesDate: not null,
+                         } &&
                          item.HearingCommentPeriodClosesDate >= DateTime.Today
             ? new EpdContactViewDto(item.HearingContact)
             : null;
         Attachments = item.Attachments?
                           .Where(a => !a.Deleted)
                           .Select(a => new AttachmentView(a)).ToList()
-                      ?? new List<AttachmentView>();
+                      ?? [];
     }
 
     // Common data elements

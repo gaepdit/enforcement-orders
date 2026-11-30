@@ -21,9 +21,9 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-4",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
-            ProposedOrderPostedDate = DateTime.Today,
         };
 
         await using var repositoryHelper = await RepositoryHelper.CreateRepositoryHelperAsync();
@@ -55,9 +55,9 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-2",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
-            ProposedOrderPostedDate = DateTime.Today,
         };
 
         var action = async () =>
@@ -84,9 +84,9 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "ATT-1",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
-            ProposedOrderPostedDate = DateTime.Today,
             Attachment = new FormFile(Stream.Null, 0, 1, "test1", "test1.pdf"),
         };
 

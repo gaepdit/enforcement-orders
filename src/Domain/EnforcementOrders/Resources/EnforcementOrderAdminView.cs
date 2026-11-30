@@ -28,7 +28,7 @@ public class EnforcementOrderAdminView : EnforcementOrderAdminSummaryView
         Attachments = item.Attachments?
                           .Where(a => !a.Deleted)
                           .Select(a => new AttachmentView(a)).ToList()
-                      ?? new List<AttachmentView>();
+                      ?? [];
     }
 
     private static PublicationProgress GetResourcePublicationState(

@@ -1,5 +1,9 @@
 ﻿@page
+@using Enfo.Domain.EnforcementOrders.Entities
 @using Enfo.Domain.EnforcementOrders.Resources
+@using Enfo.WebApp.Pages.Shared
+@using Enfo.WebApp.Pages.Shared.EditorTemplates
+@using Enfo.WebApp.Platform.PageModelHelpers
 @model AddModel
 @{
     ViewData["Title"] = "Add New Enforcement Order";
@@ -7,182 +11,157 @@
 
 <h1>@ViewData["Title"]</h1>
 
-<div class="gaepd-container-light">
-    <form method="post" class="usa-form-large" enctype="multipart/form-data">
-        <div asp-validation-summary="ModelOnly" class="usa-alert usa-alert-error" role="alert"></div>
-
-        <p>Required fields are marked with an asterisk (<abbr class="required-field-label" title="Required">*</abbr>).</p>
-
+<div class="p-3 border border-primary-subtle rounded-3 bg-light-subtle">
+    <form method="post">
+        <div asp-validation-summary="All" class="alert alert-danger d-flex align-items-center" role="alert">
+            <partial name="Shared/_AppIconsPartial" model="@AppIcon.WarningIcon" view-data="new ViewDataDictionary(ViewData)"
+                     view-data-CssClass="@("me-2")" />
+        </div>
         <fieldset>
             <legend>Facility Information</legend>
-            <label asp-for="Item.FacilityName"></label>
-            @Html.EditorFor(m => m.Item.FacilityName)
-            <span asp-validation-for="Item.FacilityName" class="usa-input-error-message"></span>
-
-            <label asp-for="Item.County"></label>
-            <select asp-for="Item.County" asp-items="CommonSelectLists.CountiesSelectList">
-                <option value="">→ Select County...</option>
-            </select>
-            <span asp-validation-for="Item.County" class="usa-input-error-message"></span>
+            <div class="row">
+                <div class="col-md mb-3">
+                    @Html.EditorFor(m => m.Item.FacilityName, EditorTemplate.Input)
+                </div>
+                <div class="col-md mb-3">
+                    @Html.EditorFor(model => model.Item.County, EditorTemplate.Select,
+                        additionalViewData: new { Items = CommonSelectLists.CountiesSelectList, Placeholder = "→ Select County" })
+                </div>
+            </div>
         </fieldset>
 
         <fieldset>
             <legend>Enforcement Order Details</legend>
-
-            <label asp-for="Item.Cause"></label>
-            @Html.EditorFor(m => m.Item.Cause)
-            <span asp-validation-for="Item.Cause" class="usa-input-error-message"></span>
-
-            <label asp-for="Item.Requirements"></label>
-            @Html.EditorFor(m => m.Item.Requirements)
-            <span asp-validation-for="Item.Requirements" class="usa-input-error-message"></span>
-
-            <label asp-for="Item.LegalAuthorityId"></label>
-            <select asp-for="Item.LegalAuthorityId" asp-items="Model.LegalAuthoritiesSelectList">
-                <option value="">→ Select Legal Authority...</option>
-            </select>
-            <span asp-validation-for="Item.LegalAuthorityId" class="usa-input-error-message"></span>
-
-            <label asp-for="Item.OrderNumber"></label>
-            @Html.EditorFor(m => m.Item.OrderNumber)
-            <span asp-validation-for="Item.OrderNumber" class="usa-input-error-message"></span>
-
-            <label asp-for="Item.SettlementAmount"></label>
-            @Html.EditorFor(m => m.Item.SettlementAmount, new
-            {
-                htmlAttributes = new
-                {
-                    @class = "usa-input-medium",
-                    pattern = @"^\$?(([1-9](\d*|\d{0,2}(,\d{3})*))|0)(\.\d{1,2})?$",
-                    title = "Settlement Amount must be a decimal amount",
-                },
-            })
-            <span asp-validation-for="Item.SettlementAmount" class="usa-input-error-message"></span>
+            <div class="row">
+                <div class="col-md mb-3">
+                    @Html.EditorFor(model => model.Item.Cause, EditorTemplate.Textarea)
+                </div>
+                <div class="col-md mb-3">
+                    @Html.EditorFor(model => model.Item.Requirements, EditorTemplate.Textarea)
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md mb-3">
+                    @Html.EditorFor(model => model.Item.LegalAuthorityId, EditorTemplate.Select,
+                        additionalViewData: new { Items = Model.LegalAuthoritiesSelectList, Placeholder = "→ Select Legal Authority" })
+                </div>
+                <div class="col-md mb-3">
+                    @Html.EditorFor(model => model.Item.OrderNumber, EditorTemplate.Input)
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    @Html.EditorFor(model => model.Item.SettlementAmount, EditorTemplate.InputDecimalNullable,
+                        additionalViewData: new { Min = 0.01m })
+                </div>
+            </div>
         </fieldset>
 
-        <fieldset class="usa-grid-full usa-fieldset-inputs">
-            <legend>Status <abbr class="required-field-label" title="Required">*</abbr></legend>
-            <ul class="usa-unstyled-list">
-                <li>
-                    <input type="radio" name="Item.CreateAs" value="Proposed" id="CreateAs-Proposed"
-                           @if (Model.Item.CreateAs == NewEnforcementOrderType.Proposed)
-                           {
-                               <text> checked</text>
-                           }>
-                    <label for="CreateAs-Proposed">Proposed</label>
-                </li>
-                <li>
-                    <input type="radio" name="Item.CreateAs" value="Executed" id="CreateAs-Executed"
-                           @if (Model.Item.CreateAs == NewEnforcementOrderType.Executed)
-                           {
-                               <text> checked</text>
-                           }>
-                    <label for="CreateAs-Executed">Executed</label>
-                </li>
-            </ul>
+        <fieldset class="mb-3">
+            <legend>
+                <partial name="Shared/_RequiredLabelPartial" />
+                Status
+            </legend>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="Item.CreateAs" value="Proposed"
+                       id="CreateAs-Proposed" checked="@(Model.Item.CreateAs == NewEnforcementOrderType.Proposed)">
+                <label class="form-check-label" for="CreateAs-Proposed">Proposed</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="Item.CreateAs" value="Executed"
+                       id="CreateAs-Executed" checked="@(Model.Item.CreateAs == NewEnforcementOrderType.Executed)">
+                <label class="form-check-label" for="CreateAs-Executed">Executed</label>
+            </div>
         </fieldset>
 
         <fieldset id="proposed-fieldset">
             <legend>Proposed Order Details</legend>
-
-            <label asp-for="Item.CommentContactId"></label>
-            <select asp-for="Item.CommentContactId" asp-items="Model.EpdContactsSelectList">
-                <option value="">→ Select Contact for Comments...</option>
-            </select>
-            <span asp-validation-for="Item.CommentContactId" class="usa-input-error-message"></span>
-
-            <label asp-for="Item.CommentPeriodClosesDate"></label>
-            <input type="datetime" asp-for="Item.CommentPeriodClosesDate" class="date-picker usa-input-medium proposed-item" />
-            <span asp-validation-for="Item.CommentPeriodClosesDate" class="usa-input-error-message"></span>
+            <div class="row">
+                <div class="col-md mb-3">
+                    @Html.EditorFor(model => model.Item.CommentContactId, EditorTemplate.Select,
+                        additionalViewData: new { Items = Model.EpdContactsSelectList, Placeholder = "→ Select Contact for Comments" })
+                </div>
+                <div class="col-md mb-3">
+                    @Html.EditorFor(model => model.Item.CommentPeriodClosesDate, EditorTemplate.InputDateOnlyNullable)
+                </div>
+            </div>
         </fieldset>
 
         <fieldset id="executed-fieldset">
             <legend>Executed Order Details</legend>
-
-            <label asp-for="Item.ExecutedDate"></label>
-            <input type="datetime" asp-for="Item.ExecutedDate" class="date-picker usa-input-medium executed-item" />
-            <span asp-validation-for="Item.ExecutedDate" class="usa-input-error-message"></span>
+            <div class="mb-3">
+                @Html.EditorFor(model => model.Item.ExecutedDate, EditorTemplate.InputDateOnlyNullable)
+            </div>
         </fieldset>
 
         <fieldset>
             <legend>Public Hearing</legend>
-
-            @Html.EditorFor(m => m.Item.IsHearingScheduled)
-            <label asp-for="Item.IsHearingScheduled"></label>
-
+            <div class="mb-3">
+                @Html.EditorFor(m => m.Item.IsHearingScheduled, EditorTemplate.Checkbox)
+            </div>
             <div id="public-hearing-details">
-                <label asp-for="Item.HearingDate"></label>
-                <input type="datetime" asp-for="Item.HearingDate" class="date-time-picker hearing-item" />
-                <span asp-validation-for="Item.HearingDate" class="usa-input-error-message"></span>
-
-                <label asp-for="Item.HearingLocation"></label>
-                @Html.EditorFor(m => m.Item.HearingLocation, new { htmlAttributes = new { @class = "hearing-item" } })
-                <span asp-validation-for="Item.HearingLocation" class="usa-input-error-message"></span>
-
-                <label asp-for="Item.HearingContactId"></label>
-                <select asp-for="Item.HearingContactId" asp-items="Model.EpdContactsSelectList">
-                    <option value="">→ Select Contact for Hearing Comments...</option>
-                </select>
-                <span asp-validation-for="Item.HearingContactId" class="usa-input-error-message"></span>
-
-                <label asp-for="Item.HearingCommentPeriodClosesDate"></label>
-                <input type="datetime" asp-for="Item.HearingCommentPeriodClosesDate" class="date-picker usa-input-medium hearing-item" />
-                <span asp-validation-for="Item.HearingCommentPeriodClosesDate" class="usa-input-error-message"></span>
+                <div class="row">
+                    <div class="col-md">
+                        <div class="col-md mb-3">
+                            @Html.EditorFor(model => model.Item.HearingDate, EditorTemplate.InputDateTimeNullable)
+                        </div>
+                        <div class="col-md mb-3">
+                            @Html.EditorFor(model => model.Item.HearingContactId, EditorTemplate.Select,
+                                additionalViewData: new { Items = Model.EpdContactsSelectList, Placeholder = "→ Select Contact for Hearing Comments" })
+                        </div>
+                        <div class="col-md mb-3">
+                            @Html.EditorFor(model => model.Item.HearingCommentPeriodClosesDate, EditorTemplate.InputDateOnlyNullable)
+                        </div>
+                    </div>
+                    <div class="col-md mb-3">
+                        @Html.EditorFor(model => model.Item.HearingLocation, EditorTemplate.Textarea)
+                    </div>
+                </div>
             </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset class="mb-3">
             <legend>Attachment</legend>
-
             <p>
                 Selected file will be uploaded when Enforcement Order is saved.
                 <em>Only PDF documents are allowed.</em>
             </p>
-            <input asp-for="Item.Attachment" class="filesUploadInput" accept=".pdf" />
+            <input asp-for="Item.Attachment" class="form-control" type="file" accept=".pdf" />
         </fieldset>
 
         <fieldset>
             <legend>Publish</legend>
-
-            <label asp-for="Item.Progress"></label>
-            <select asp-for="Item.Progress" asp-items="Html.GetEnumSelectList<EnforcementOrder.PublicationState>()">
-            </select>
-            <span asp-validation-for="Item.Progress" class="usa-input-error-message"></span>
-
-            <div id="publication-date">
-                <div id="proposed-published">
-                    <label asp-for="Item.ProposedOrderPostedDate"></label>
-                    <input type="datetime" asp-for="Item.ProposedOrderPostedDate"
-                           class="date-picker usa-input-medium proposed-item pub-date" />
-                    <span asp-validation-for="Item.ProposedOrderPostedDate" class="usa-input-error-message"></span>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    @Html.EditorFor(m => m.Item.Progress, EditorTemplate.SelectNoPlaceholder,
+                        additionalViewData: new { Items = Html.GetEnumSelectList<EnforcementOrder.PublicationState>() })
                 </div>
-                <div id="executed-published">
-                    <label asp-for="Item.ExecutedOrderPostedDate"></label>
-                    <input type="datetime" asp-for="Item.ExecutedOrderPostedDate"
-                           class="date-picker usa-input-medium executed-item pub-date" />
-                    <span asp-validation-for="Item.ExecutedOrderPostedDate" class="usa-input-error-message"></span>
+                <div class="col-md-6 mb-3">
+                    <div id="publication-date">
+                        <div id="proposed-published">
+                            @Html.EditorFor(model => model.Item.ProposedOrderPostedDate, EditorTemplate.InputDateOnlyNullable)
+                        </div>
+                        <div id="executed-published">
+                            @Html.EditorFor(model => model.Item.ExecutedOrderPostedDate, EditorTemplate.InputDateOnlyNullable)
+                        </div>
+                    </div>
                 </div>
-            </div>
-
-            <div class="gaepd-buttonrow">
-                <button type="submit">Add New Order</button>
-                <a asp-page="Index" class="usa-button usa-button-secondary">Cancel</a>
             </div>
         </fieldset>
+
+
+        <div class="mt-3 mb-1">
+            <button id="SubmitButton" type="submit" class="btn btn-primary col-6 col-sm-4 col-lg-3 me-2">
+                Add New Order
+            </button>
+            <a asp-page="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+        <div class="text-danger-emphasis mt-3">* denotes a required field</div>
     </form>
 </div>
 
-@section Styles
-{
-    <link rel="stylesheet" href="~/lib/jqueryui/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="~/lib/jqueryui/themes/base/theme.min.css" />
-    <link rel="stylesheet" href="~/lib/jquery-ui-timepicker-addon/jquery-ui-timepicker-addon.min.css" />
-}
 @section Scripts
 {
-    <script src="~/lib/jqueryui/jquery-ui.min.js"></script>
-    <script src="~/js/datepicker.js"></script>
-    <script src="~/lib/jquery-ui-timepicker-addon/jquery-ui-timepicker-addon.min.js"></script>
     <script src="~/js/formAddOrder.js"></script>
     <partial name="_ValidationScriptsPartial" />
 }

@@ -21,9 +21,9 @@ public class ValidatingEnforcementOrderCreate
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-3",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
             CommentContactId = 0,
-            ProposedOrderPostedDate = DateTime.Today,
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
         };
 
         var validator = new EnforcementOrderCreateValidator(Substitute.For<IEnforcementOrderRepository>());
@@ -52,7 +52,7 @@ public class ValidatingEnforcementOrderCreate
             CreateAs = NewEnforcementOrderType.Proposed,
             CommentPeriodClosesDate = null,
             CommentContactId = null,
-            ProposedOrderPostedDate = DateTime.Today,
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
         };
 
         var validator = new EnforcementOrderCreateValidator(Substitute.For<IEnforcementOrderRepository>());
@@ -81,9 +81,9 @@ public class ValidatingEnforcementOrderCreate
             Progress = PublicationProgress.Published,
             OrderNumber = "abc",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
             CommentContactId = 0,
-            ProposedOrderPostedDate = DateTime.Today,
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
         };
 
         var repoMock = Substitute.For<IEnforcementOrderRepository>();

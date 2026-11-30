@@ -10,11 +10,9 @@ $(document).ready(function () {
 
     let proposedRadio = $("#CreateAs-Proposed");
     if (proposedRadio.is(":checked")) {
-        hiddenItems.push('#executed-fieldset');
-        hiddenItems.push('#executed-published');
+        hiddenItems.push('#executed-fieldset', '#executed-published');
     } else {
-        hiddenItems.push('#proposed-fieldset');
-        hiddenItems.push('#proposed-published');
+        hiddenItems.push('#proposed-fieldset', '#proposed-published');
     }
 
     hideItemsByIds(hiddenItems);
@@ -43,8 +41,6 @@ $(document).ready(function () {
             enableItemsByClass(".executed-item");
             disableItemsByClass(".proposed-item");
         }
-
-        setDefaultPublicationDate();
     });
 
     // Publication status select listener
@@ -54,46 +50,9 @@ $(document).ready(function () {
         } else {
             showItem("#publication-date");
         }
-
-        setDefaultPublicationDate();
     });
-
-    // Set up date-time pickers
-    $(".date-time-picker").datetimepicker({
-        changeMonth: true,
-        changeYear: true,
-        yearRange: "1998:+0",
-        dateFormat: 'm/d/yy',
-        controlType: 'select',
-        timeFormat: 'h:mm TT',
-        stepMinute: 15,
-        oneLine: true
-    });
-
 
     // Functions
-    function setDefaultPublicationDate() {
-        if ($("#Item_Progress").find(":selected").text() === "Draft") {
-            $(".pub-date").each(function (i, item) {
-                $(item).datepicker("setDate", null);
-            })
-        } else {
-            const enforcementType = $("input[name='Item.CreateAs']:checked").val();
-            const daysToNextMonday = 8 - (new Date()).getUTCDay();
-
-            if (enforcementType === "Proposed") {
-                const pubDateField = $("#Item_ProposedOrderPostedDate");
-                if (pubDateField.datepicker("getDate") == null) {
-                    pubDateField.datepicker("setDate", daysToNextMonday);
-                }
-            } else {
-                const pubDateField = $("#Item_ExecutedOrderPostedDate");
-                if (pubDateField.datepicker("getDate") == null) {
-                    pubDateField.datepicker("setDate", daysToNextMonday);
-                }
-            }
-        }
-    }
 
     function showItem(item) {
         return $(item).slideDown(400);
@@ -126,5 +85,4 @@ $(document).ready(function () {
             return $(item).attr('disabled', 'disabled');
         });
     }
-
 });

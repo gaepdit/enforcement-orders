@@ -20,11 +20,10 @@ public class AddModel(
     : PageModel
 {
     [BindProperty]
-    public EnforcementOrderCreate Item { get; set; }
+    public EnforcementOrderCreate Item { get; set; } = null!;
 
-    // Select Lists
-    public SelectList EpdContactsSelectList { get; private set; }
-    public SelectList LegalAuthoritiesSelectList { get; private set; }
+    public SelectList EpdContactsSelectList { get; private set; } = null!;
+    public SelectList LegalAuthoritiesSelectList { get; private set; } = null!;
 
     public async Task OnGetAsync()
     {

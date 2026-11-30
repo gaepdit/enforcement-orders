@@ -22,9 +22,9 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-1",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
-            ProposedOrderPostedDate = DateTime.Today,
         };
 
         var expectedId = EnforcementOrderData.EnforcementOrders.Max(e => e.Id) + 1;
@@ -58,9 +58,9 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-2",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
-            ProposedOrderPostedDate = DateTime.Today,
         };
 
         var action = async () =>
@@ -86,9 +86,9 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "ATT-1",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
-            ProposedOrderPostedDate = DateTime.Today,
             Attachment = new FormFile(Stream.Null, 0, 2, "test2", "test2.pdf"),
         };
 
@@ -102,7 +102,7 @@ public class CreateTests
 
         using (new AssertionScope())
         {
-            order.Attachments.Count.Should().Be(1);
+            order.Attachments.Should().ContainSingle();
             var attachment = order.Attachments.Single();
             attachment.FileName.Should().Be("test2.pdf");
             attachment.FileExtension.Should().Be(".pdf");

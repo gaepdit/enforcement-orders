@@ -1,4 +1,5 @@
-﻿using Enfo.Domain.Utils;
+﻿using Enfo.Domain.DataAttributes;
+using Enfo.Domain.Utils;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Enfo.Domain.EnforcementOrders.Resources;
@@ -60,6 +61,7 @@ public class EnforcementOrderUpdate
     [DataType(DataType.MultilineText)]
     public string Requirements { get; set; }
 
+    [PositiveDecimal]
     [DisplayName("Settlement Amount")]
     [DataType(DataType.Currency)]
     public decimal? SettlementAmount { get; init; }
