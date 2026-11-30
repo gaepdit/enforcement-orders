@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Enfo.WebApp.Pages.Admin;
 
 [Authorize(Roles = AppRole.OrderAdministrator)]
-public class Add(
+public class AddModel(
     IEnforcementOrderRepository order,
     ILegalAuthorityRepository legalAuthority,
     IEpdContactRepository contact)

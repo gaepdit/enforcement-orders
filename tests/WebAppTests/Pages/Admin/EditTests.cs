@@ -29,7 +29,7 @@ public class EditTests
         legalRepo.ListAsync().Returns(new List<LegalAuthorityViewDto>());
         var contactRepo = Substitute.For<IEpdContactRepository>();
         contactRepo.ListAsync().Returns(new List<EpdContactViewDto>());
-        var page = new Edit(orderRepo, legalRepo, contactRepo);
+        var page = new EditModel(orderRepo, legalRepo, contactRepo);
 
         await page.OnGetAsync(1);
 
@@ -45,7 +45,7 @@ public class EditTests
     [Test]
     public async Task OnGet_GivenNullId_ReturnsNotFound()
     {
-        var page = new Edit(Substitute.For<IEnforcementOrderRepository>(),
+        var page = new EditModel(Substitute.For<IEnforcementOrderRepository>(),
             Substitute.For<ILegalAuthorityRepository>(), Substitute.For<IEpdContactRepository>());
 
         var result = await page.OnGetAsync(null);
@@ -62,7 +62,7 @@ public class EditTests
     {
         var orderRepo = Substitute.For<IEnforcementOrderRepository>();
         orderRepo.GetAdminViewAsync(Arg.Any<int>()).Returns(null as EnforcementOrderAdminView);
-        var page = new Edit(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
             Substitute.For<IEpdContactRepository>());
 
         var result = await page.OnGetAsync(-1);
@@ -84,7 +84,7 @@ public class EditTests
         // Initialize Page TempData
         var httpContext = new DefaultHttpContext();
         var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
-        var page = new Edit(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
                 Substitute.For<IEpdContactRepository>())
             { TempData = tempData };
 
@@ -110,7 +110,7 @@ public class EditTests
         var validator = Substitute.For<IValidator<EnforcementOrderUpdate>>();
         validator.ValidateAsync(Arg.Any<EnforcementOrderUpdate>(), CancellationToken.None)
             .Returns(new ValidationResult());
-        var page = new Edit(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
             Substitute.For<IEpdContactRepository>())
         {
             Item = new EnforcementOrderUpdate(),
@@ -134,7 +134,7 @@ public class EditTests
         // Initialize Page TempData
         var httpContext = new DefaultHttpContext();
         var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
-        var page = new Edit(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
             Substitute.For<IEpdContactRepository>())
         {
             TempData = tempData,
@@ -170,7 +170,7 @@ public class EditTests
         // Initialize Page TempData
         var httpContext = new DefaultHttpContext();
         var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
-        var page = new Edit(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
                 Substitute.For<IEpdContactRepository>())
             { TempData = tempData, Item = item };
 
@@ -204,7 +204,7 @@ public class EditTests
         validator.ValidateAsync(Arg.Any<EnforcementOrderUpdate>(), CancellationToken.None)
             .Returns(new ValidationResult());
 
-        var page = new Edit(orderRepo, legalRepo, contactRepo)
+        var page = new EditModel(orderRepo, legalRepo, contactRepo)
         {
             Item = new EnforcementOrderUpdate(item),
             OriginalOrderNumber = "original order number",

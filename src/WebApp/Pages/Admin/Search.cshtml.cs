@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Enfo.WebApp.Pages.Admin;
 
 [Authorize]
-public class Search(IEnforcementOrderRepository repository, ILegalAuthorityRepository legalAuthority)
+public class SearchModel(IEnforcementOrderRepository repository, ILegalAuthorityRepository legalAuthority)
     : PageModel
 {
     public EnforcementOrderAdminSpec Spec { get; set; } = null!;

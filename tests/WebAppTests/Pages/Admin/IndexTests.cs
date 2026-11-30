@@ -3,11 +3,11 @@ using Enfo.Domain.EnforcementOrders.Resources;
 using Enfo.Domain.EnforcementOrders.Specs;
 using Enfo.Domain.Pagination;
 using Enfo.WebApp.Models;
+using Enfo.WebApp.Pages.Admin;
 using Enfo.WebApp.Platform.PageModelHelpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Index = Enfo.WebApp.Pages.Admin.Index;
 
 namespace WebAppTests.Pages.Admin;
 
@@ -24,7 +24,7 @@ public class IndexTests
         repo.ListRecentlyExecutedEnforcementOrdersAsync().Returns(list);
         repo.ListPendingEnforcementOrdersAsync().Returns(adminList);
         repo.ListDraftEnforcementOrdersAsync().Returns(adminList);
-        var page = new Index(repo);
+        var page = new IndexModel(repo);
 
         await page.OnGetAsync();
 
@@ -42,7 +42,7 @@ public class IndexTests
     public async Task OnGet_GivenNoResults_ReturnsWithEmptyOrders()
     {
         var repo = Substitute.For<IEnforcementOrderRepository>();
-        var page = new Index(repo);
+        var page = new IndexModel(repo);
 
         await page.OnGetAsync();
 
@@ -63,7 +63,7 @@ public class IndexTests
         var repo = Substitute.For<IEnforcementOrderRepository>();
         var httpContext = new DefaultHttpContext();
         var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
-        var page = new Index(repo) { TempData = tempData };
+        var page = new IndexModel(repo) { TempData = tempData };
 
         page.TempData.SetDisplayMessage(DisplayMessage.AlertContext.Info, "Info message");
         await page.OnGetAsync();
@@ -81,7 +81,7 @@ public class IndexTests
 
         var repo = Substitute.For<IEnforcementOrderRepository>();
         repo.ListAdminAsync(Arg.Any<EnforcementOrderAdminSpec>(), Arg.Any<PaginationSpec>()).Returns(listResult);
-        var page = new Index(repo);
+        var page = new IndexModel(repo);
 
         var result = await page.OnGetFindAsync("abc");
 
@@ -103,7 +103,7 @@ public class IndexTests
 
         var repo = Substitute.For<IEnforcementOrderRepository>();
         repo.ListAdminAsync(Arg.Any<EnforcementOrderAdminSpec>(), Arg.Any<PaginationSpec>()).Returns(listResult);
-        var page = new Index(repo);
+        var page = new IndexModel(repo);
 
         var result = await page.OnGetFindAsync("abc");
 
@@ -121,7 +121,7 @@ public class IndexTests
     public async Task Find_GivenEmptySearch_ReturnsPage()
     {
         var repo = Substitute.For<IEnforcementOrderRepository>();
-        var page = new Index(repo);
+        var page = new IndexModel(repo);
 
         var result = await page.OnGetFindAsync(string.Empty);
 

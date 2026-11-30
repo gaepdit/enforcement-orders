@@ -7,7 +7,7 @@ using Enfo.WebApp.Platform.PageModelHelpers;
 namespace Enfo.WebApp.Pages.Admin;
 
 [Authorize(Roles = AppRole.OrderAdministrator)]
-public class Restore(IEnforcementOrderRepository repository) : PageModel
+public class RestoreModel(IEnforcementOrderRepository repository) : PageModel
 {
     [BindProperty]
     [HiddenInput]

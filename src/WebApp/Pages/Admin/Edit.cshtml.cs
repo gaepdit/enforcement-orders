@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Enfo.WebApp.Pages.Admin;
 
 [Authorize(Roles = AppRole.OrderAdministrator)]
-public class Edit(
+public class EditModel(
     IEnforcementOrderRepository orderRepository,
     ILegalAuthorityRepository legalAuthorityRepository,
     IEpdContactRepository contactRepository)

@@ -5,7 +5,7 @@ using System.Security.Claims;
 namespace Enfo.WebApp.Pages.Account;
 
 [Authorize]
-public class AccountIndexModel : PageModel
+public class IndexModel : PageModel
 {
     public StaffViewDto DisplayStaff { get; private set; } = null!;
     public IReadOnlyList<AppRole> Roles { get; private set; } = null!;

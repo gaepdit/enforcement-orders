@@ -1,7 +1,7 @@
 ﻿namespace Enfo.WebApp.Pages;
 
 [AllowAnonymous]
-public class Support : PageModel
+public class SupportModel : PageModel
 {
     public bool ActiveUser { get; private set; }
 

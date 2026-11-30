@@ -3,7 +3,7 @@ using Enfo.Domain.EnforcementOrders.Resources;
 
 namespace Enfo.WebApp.Pages;
 
-public class CurrentProposed : PageModel
+public class CurrentProposedModel : PageModel
 {
     public IReadOnlyList<EnforcementOrderDetailedView> Orders { get; private set; } = null!;
 

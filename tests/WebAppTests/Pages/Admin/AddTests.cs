@@ -48,7 +48,7 @@ public class AddTests
         legalRepo.ListAsync().Returns(new List<LegalAuthorityViewDto>());
         var contactRepo = Substitute.For<IEpdContactRepository>();
         contactRepo.ListAsync().Returns(new List<EpdContactViewDto>());
-        var page = new Add(Substitute.For<IEnforcementOrderRepository>(), legalRepo, contactRepo);
+        var page = new AddModel(Substitute.For<IEnforcementOrderRepository>(), legalRepo, contactRepo);
 
         await page.OnGetAsync();
         page.Item.Should().BeEquivalentTo(new EnforcementOrderCreate());
@@ -69,7 +69,7 @@ public class AddTests
         validator.ValidateAsync(Arg.Any<EnforcementOrderCreate>(), CancellationToken.None)
             .Returns(new ValidationResult());
         // Construct Page
-        var page = new Add(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new AddModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
                 Substitute.For<IEpdContactRepository>())
             { TempData = tempData, Item = item };
 
@@ -125,7 +125,7 @@ public class AddTests
         validator.ValidateAsync(Arg.Any<EnforcementOrderCreate>(), CancellationToken.None)
             .Returns(new ValidationResult());
         // Construct Page
-        var page = new Add(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new AddModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
                 Substitute.For<IEpdContactRepository>())
             { TempData = tempData, Item = item };
 
@@ -158,7 +158,7 @@ public class AddTests
         validator.ValidateAsync(Arg.Any<EnforcementOrderCreate>(), CancellationToken.None)
             .Returns(new ValidationResult());
         // Construct Page
-        var page = new Add(orderRepo, legalRepo, contactRepo)
+        var page = new AddModel(orderRepo, legalRepo, contactRepo)
             { Item = item };
         page.ModelState.AddModelError("key", "message");
 

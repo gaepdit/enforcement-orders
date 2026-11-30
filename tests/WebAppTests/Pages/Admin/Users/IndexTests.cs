@@ -17,7 +17,7 @@ public class IndexTests
 
         var staffService = Substitute.For<IStaffService>();
         staffService.SearchAsync(Arg.Any<StaffSearchDto>()).Returns(searchResults);
-        var pageModel = new UsersIndexModel(staffService);
+        var pageModel = new IndexModel(staffService);
         var spec = new StaffSearchDto(name, email, role);
 
         var result = await pageModel.OnGetSearchAsync(spec);
@@ -35,7 +35,7 @@ public class IndexTests
     public async Task OnSearch_IfInvalidModel_ReturnPageWithInvalidModelState()
     {
         var staffService = Substitute.For<IStaffService>();
-        var pageModel = new UsersIndexModel(staffService);
+        var pageModel = new IndexModel(staffService);
         pageModel.ModelState.AddModelError("Error", "Sample error description");
 
         var result = await pageModel.OnGetSearchAsync(new StaffSearchDto(null, null, null));

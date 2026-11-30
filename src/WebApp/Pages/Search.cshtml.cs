@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Enfo.WebApp.Pages;
 
-public class Search(IEnforcementOrderRepository order, ILegalAuthorityRepository legalAuthority) : PageModel
+public class SearchModel(IEnforcementOrderRepository order, ILegalAuthorityRepository legalAuthority) : PageModel
 {
     public EnforcementOrderSpec Spec { get; set; } = null!;
     public PaginatedResult<EnforcementOrderSummaryView> SearchResults { get; private set; } = null!;

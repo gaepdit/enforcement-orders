@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace Enfo.WebApp.Pages.Admin.Users;
 
 [Authorize]
-public class UsersIndexModel(IStaffService staffService) : PageModel
+public class IndexModel(IStaffService staffService) : PageModel
 {
     public StaffSearchDto Spec { get; set; } = null!;
     public bool ShowResults { get; private set; }

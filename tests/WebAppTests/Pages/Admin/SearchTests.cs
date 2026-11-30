@@ -18,7 +18,7 @@ public class SearchTests
         var orderRepo = Substitute.For<IEnforcementOrderRepository>();
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
         legalRepo.ListAsync().Returns(ResourceHelper.GetLegalAuthorityViewList());
-        var page = new Search(orderRepo, legalRepo);
+        var page = new SearchModel(orderRepo, legalRepo);
 
         await page.OnGetAsync();
 
@@ -43,7 +43,7 @@ public class SearchTests
             .Returns(expectedOrders);
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
         legalRepo.ListAsync().Returns(ResourceHelper.GetLegalAuthorityViewList());
-        var page = new Search(orderRepo, legalRepo);
+        var page = new SearchModel(orderRepo, legalRepo);
 
         await page.OnGetSearchAsync(new EnforcementOrderAdminSpec());
 
@@ -69,7 +69,7 @@ public class SearchTests
             .Returns(expectedOrders);
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
         legalRepo.ListAsync().Returns(ResourceHelper.GetLegalAuthorityViewList());
-        var page = new Search(orderRepo, legalRepo);
+        var page = new SearchModel(orderRepo, legalRepo);
 
         await page.OnGetSearchAsync(new EnforcementOrderAdminSpec());
 

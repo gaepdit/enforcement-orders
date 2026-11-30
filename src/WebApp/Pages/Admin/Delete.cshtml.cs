@@ -7,7 +7,7 @@ using Enfo.WebApp.Platform.PageModelHelpers;
 namespace Enfo.WebApp.Pages.Admin;
 
 [Authorize(Roles = AppRole.OrderAdministrator)]
-public class Delete(IEnforcementOrderRepository repository) : PageModel
+public class DeleteModel(IEnforcementOrderRepository repository) : PageModel
 {
     [BindProperty]
     [HiddenInput]

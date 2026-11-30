@@ -8,7 +8,7 @@ using Enfo.WebApp.Platform.PageModelHelpers;
 namespace Enfo.WebApp.Pages.Admin;
 
 [Authorize]
-public class Index(IEnforcementOrderRepository repository) : PageModel
+public class IndexModel(IEnforcementOrderRepository repository) : PageModel
 {
     public IReadOnlyList<EnforcementOrderSummaryView> CurrentProposedOrders { get; private set; }
     public IReadOnlyList<EnforcementOrderSummaryView> RecentExecutedOrders { get; private set; }
