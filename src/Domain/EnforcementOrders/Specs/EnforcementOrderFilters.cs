@@ -1,8 +1,12 @@
-﻿using Enfo.Domain.EnforcementOrders.Entities;
+﻿using System.Diagnostics.CodeAnalysis;
+using Enfo.Domain.EnforcementOrders.Entities;
 using static Enfo.Domain.Utils.DateUtils;
+using NotNull = JetBrains.Annotations.NotNullAttribute;
 
 namespace Enfo.Domain.EnforcementOrders.Specs;
 
+[SuppressMessage("Performance",
+    "CA1862:Use the \'StringComparison\' method overloads to perform case-insensitive string comparisons")]
 public static class EnforcementOrderFilters
 {
     internal static IQueryable<EnforcementOrder> FilterByFacility(
