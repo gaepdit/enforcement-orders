@@ -42,15 +42,15 @@
     <div class="col-lg">
         @if (Model.CurrentProposedOrders.Count == 0)
         {
-            <p><strong>No Current Proposed Orders</strong></p>
+            <p class="lead text-info-emphasis">No Current Proposed Orders</p>
         }
         else
         {
-            <table class="table table-striped" aria-label="Current proposed orders">
+            <table class="table table-striped mb-0 table-collapsible" aria-label="Current proposed orders">
                 <thead>
                 <tr>
                     <th scope="col">Facility</th>
-                    <th scope="col">Date Comment Period Closes</th>
+                    <th scope="col">Comment Period Closes</th>
                     <th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
                 </thead>
@@ -58,12 +58,15 @@
                 @foreach (var enfo in Model.CurrentProposedOrders)
                 {
                     <tr>
-                        <th scope="row" class="fw-normal">
+                        <th data-label="Facility" scope="row" class="fw-normal">
                             @enfo.FacilityName <br />
                             <em>@enfo.County County</em>
                         </th>
-                        <td>@Html.DisplayFor(_ => enfo.CommentPeriodClosesDate, DisplayTemplate.DateTimeNullableAsShort)</td>
-                        <td><a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id">View</a>
+                        <td data-label="Comment Period Closes">
+                            @Html.DisplayFor(_ => enfo.CommentPeriodClosesDate, DisplayTemplate.DateTimeNullableAsShort)
+                        </td>
+                        <td data-label="Link">
+                            <a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id">View</a>
                         </td>
                     </tr>
                 }
@@ -93,11 +96,11 @@
         }
         else
         {
-            <table class="table table-striped" aria-label="Current executed orders">
+            <table class="table table-striped mb-0 table-collapsible" aria-label="Current executed orders">
                 <thead>
                 <tr>
                     <th scope="col">Facility</th>
-                    <th scope="col">Date Executed</th>
+                    <th scope="col">Executed</th>
                     <th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
                 </thead>
@@ -105,12 +108,15 @@
                 @foreach (var enfo in Model.RecentExecutedOrders)
                 {
                     <tr>
-                        <th scope="row" class="fw-normal">
+                        <th data-label="Facility" scope="row" class="fw-normal">
                             @enfo.FacilityName <br />
                             <em>@enfo.County County</em>
                         </th>
-                        <td>@Html.DisplayFor(_ => enfo.ExecutedDate, DisplayTemplate.DateTimeNullableAsShort)</td>
-                        <td><a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id">View</a>
+                        <td data-label="Executed">
+                            @Html.DisplayFor(_ => enfo.ExecutedDate, DisplayTemplate.DateTimeNullableAsShort)
+                        </td>
+                        <td data-label="Link">
+                            <a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id">View</a>
                         </td>
                     </tr>
                 }

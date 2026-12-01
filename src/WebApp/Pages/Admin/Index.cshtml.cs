@@ -2,41 +2,39 @@
 using Enfo.Domain.EnforcementOrders.Resources;
 using Enfo.Domain.EnforcementOrders.Specs;
 using Enfo.Domain.Pagination;
-using Enfo.WebApp.Models;
-using Enfo.WebApp.Platform.PageModelHelpers;
+using System.ComponentModel.DataAnnotations;
 
 namespace Enfo.WebApp.Pages.Admin;
 
 [Authorize]
 public class IndexModel(IEnforcementOrderRepository repository) : PageModel
 {
-    public IReadOnlyList<EnforcementOrderSummaryView> CurrentProposedOrders { get; private set; }
-    public IReadOnlyList<EnforcementOrderSummaryView> RecentExecutedOrders { get; private set; }
-    public IReadOnlyList<EnforcementOrderAdminSummaryView> PendingOrders { get; private set; }
-    public IReadOnlyList<EnforcementOrderAdminSummaryView> DraftOrders { get; private set; }
-    public DisplayMessage Message { get; private set; }
+    [BindProperty]
+    [Required(ErrorMessage = "Enter an Order Number.")]
+    public string? FindId { get; set; }
 
-    public async Task OnGetAsync()
+    public IReadOnlyList<EnforcementOrderSummaryView> CurrentProposedOrders { get; private set; } = null!;
+    public IReadOnlyList<EnforcementOrderSummaryView> RecentExecutedOrders { get; private set; } = null!;
+    public IReadOnlyList<EnforcementOrderAdminSummaryView> PendingOrders { get; private set; } = null!;
+    public IReadOnlyList<EnforcementOrderAdminSummaryView> DraftOrders { get; private set; } = null!;
+
+    public async Task OnGetAsync(CancellationToken token = default)
     {
         CurrentProposedOrders = await repository.ListCurrentProposedEnforcementOrdersAsync();
         RecentExecutedOrders = await repository.ListRecentlyExecutedEnforcementOrdersAsync();
         PendingOrders = await repository.ListPendingEnforcementOrdersAsync();
         DraftOrders = await repository.ListDraftEnforcementOrdersAsync();
-        Message = TempData?.GetDisplayMessage();
     }
 
-    public async Task<IActionResult> OnGetFindAsync(string find)
+    public async Task<IActionResult> OnPost(CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(find)) return RedirectToPage("Index");
+        if (string.IsNullOrWhiteSpace(FindId)) return RedirectToPage("Index");
 
-        var spec = new EnforcementOrderAdminSpec { OrderNumber = find };
-        var orders = await repository.ListAdminAsync(spec, new PaginationSpec(1, 1));
+        var spec = new EnforcementOrderAdminSpec { OrderNumber = FindId };
+        var orders = await repository.ListAdminAsync(spec, new PaginationSpec(1, 1), token);
 
-        if (orders.TotalCount == 1 && orders.Items[0] != null)
-        {
-            return RedirectToPage("Details", new { orders.Items[0].Id });
-        }
-
-        return RedirectToPage("/Admin/Search", "search", new { OrderNumber = find }, "search-results");
+        return orders.TotalCount == 1 && orders.Items[0] != null
+            ? RedirectToPage("Details", new { orders.Items[0].Id })
+            : RedirectToPage("/Admin/Search", "search", new { OrderNumber = FindId }, "search-results");
     }
 }
