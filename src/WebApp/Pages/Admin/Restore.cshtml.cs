@@ -9,26 +9,26 @@ namespace Enfo.WebApp.Pages.Admin;
 [Authorize(Roles = AppRole.OrderAdministrator)]
 public class RestoreModel(IEnforcementOrderRepository repository) : PageModel
 {
-    [BindProperty]
-    [HiddenInput]
+    [FromRoute]
     public int Id { get; set; }
 
-    public EnforcementOrderAdminView Item { get; set; }
+    public EnforcementOrderAdminView Item { get; set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(CancellationToken token)
     {
-        if (id == null) return NotFound();
-        Item = await repository.GetAdminViewAsync(id.Value);
+        if (Id == 0) return RedirectToPage("Index");
+
+        Item = await repository.GetAdminViewAsync(Id, token);
         if (Item == null) return NotFound("ID not found.");
-        if (!Item.Deleted) return RedirectToPage("Details", new { Id });
-        Id = id.Value;
+        if (!Item.Deleted) return Forbid();
+
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(CancellationToken token)
     {
-        await repository.RestoreAsync(Id);
-        TempData?.SetDisplayMessage(DisplayMessage.AlertContext.Success, "The Order has been successfully restored.");
+        await repository.RestoreAsync(Id, token);
+        TempData.SetDisplayMessage(DisplayMessage.AlertContext.Success, "The Order has been successfully restored.");
         return RedirectToPage("Details", new { Id });
     }
 }
