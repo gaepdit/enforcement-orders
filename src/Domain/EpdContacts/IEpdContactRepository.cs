@@ -9,5 +9,4 @@ public interface IEpdContactRepository : IDisposable
     Task<int> CreateAsync(EpdContactCommand resource, CancellationToken token = default);
     Task UpdateAsync(int id, EpdContactCommand resource, CancellationToken token = default);
     Task UpdateStatusAsync(int id, bool newActiveStatus, CancellationToken token = default);
-    Task<bool> ExistsAsync(int id, CancellationToken token = default);
 }

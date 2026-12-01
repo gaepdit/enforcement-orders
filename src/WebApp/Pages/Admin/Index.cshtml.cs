@@ -20,10 +20,10 @@ public class IndexModel(IEnforcementOrderRepository repository) : PageModel
 
     public async Task OnGetAsync(CancellationToken token = default)
     {
-        CurrentProposedOrders = await repository.ListCurrentProposedEnforcementOrdersAsync();
-        RecentExecutedOrders = await repository.ListRecentlyExecutedEnforcementOrdersAsync();
-        PendingOrders = await repository.ListPendingEnforcementOrdersAsync();
-        DraftOrders = await repository.ListDraftEnforcementOrdersAsync();
+        CurrentProposedOrders = await repository.ListCurrentProposedEnforcementOrdersAsync(token);
+        RecentExecutedOrders = await repository.ListRecentlyExecutedEnforcementOrdersAsync(token);
+        PendingOrders = await repository.ListPendingEnforcementOrdersAsync(token);
+        DraftOrders = await repository.ListDraftEnforcementOrdersAsync(token);
     }
 
     public async Task<IActionResult> OnPost(CancellationToken token)

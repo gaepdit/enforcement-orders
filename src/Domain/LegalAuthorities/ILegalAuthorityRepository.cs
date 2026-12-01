@@ -11,7 +11,6 @@ public interface ILegalAuthorityRepository : IDisposable
 
     Task<int> CreateAsync(LegalAuthorityCreateDto resource, CancellationToken token = default);
     Task UpdateAsync(int id, LegalAuthorityUpdateDto resource, CancellationToken token = default);
-    Task<bool> ExistsAsync(int id, CancellationToken token = default);
     Task<bool> NameExistsAsync(string name, CancellationToken token = default);
     Task<int?> FindIdByNameAsync(string name, CancellationToken token = default);
 }

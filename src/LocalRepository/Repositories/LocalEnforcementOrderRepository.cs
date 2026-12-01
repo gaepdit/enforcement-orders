@@ -13,7 +13,7 @@ namespace Enfo.LocalRepository.Repositories;
 
 public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentStore) : IEnforcementOrderRepository
 {
-    public Task<EnforcementOrderDetailedView> GetAsync(int id)
+    public Task<EnforcementOrderDetailedView> GetAsync(int id, CancellationToken token = default)
     {
         if (!EnforcementOrderData.EnforcementOrders.AsQueryable()
                 .FilterForOnlyPublic().Any(e => e.Id == id))
@@ -34,7 +34,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
         return Task.FromResult(order);
     }
 
-    public Task<AttachmentView> GetAttachmentAsync(Guid id) =>
+    public Task<AttachmentView> GetAttachmentAsync(Guid id, CancellationToken token = default) =>
         AttachmentData.Attachments.Exists(a => a.Id == id && !a.Deleted)
             ? Task.FromResult(new AttachmentView(AttachmentData.Attachments.Single(a => a.Id == id)))
             : Task.FromResult<AttachmentView>(null);
@@ -60,7 +60,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
     }
 
     public Task<PaginatedResult<EnforcementOrderDetailedView>> ListDetailedAsync(
-        EnforcementOrderSpec spec, PaginationSpec paging)
+        EnforcementOrderSpec spec, PaginationSpec paging, CancellationToken token = default)
     {
         Guard.NotNull(spec);
         Guard.NotNull(paging);
@@ -99,11 +99,6 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
         return Task.FromResult(result);
     }
 
-    public Task<bool> ExistsAsync(int id, bool onlyPublic = true) =>
-        Task.FromResult(
-            EnforcementOrderData.EnforcementOrders
-                .Exists(e => e.Id == id && (e.GetIsPublic || !onlyPublic)));
-
     public Task<bool> OrderNumberExistsAsync(string orderNumber, int? ignoreId = null,
         CancellationToken token = default) =>
         Task.FromResult(
@@ -112,7 +107,8 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
                     string.Equals(e.OrderNumber, orderNumber, StringComparison.CurrentCultureIgnoreCase) &&
                     !e.Deleted && e.Id != ignoreId));
 
-    public Task<IReadOnlyList<EnforcementOrderDetailedView>> ListCurrentProposedEnforcementOrdersAsync() =>
+    public Task<IReadOnlyList<EnforcementOrderDetailedView>> ListCurrentProposedEnforcementOrdersAsync(
+        CancellationToken token = default) =>
         Task.FromResult<IReadOnlyList<EnforcementOrderDetailedView>>(
             EnforcementOrderData.GetEnforcementOrdersIncludeAttachments().AsQueryable()
                 .FilterForCurrentProposed()
@@ -120,7 +116,8 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
                 .Select(e => new EnforcementOrderDetailedView(e))
                 .ToList());
 
-    public Task<IReadOnlyList<EnforcementOrderDetailedView>> ListRecentlyExecutedEnforcementOrdersAsync() =>
+    public Task<IReadOnlyList<EnforcementOrderDetailedView>> ListRecentlyExecutedEnforcementOrdersAsync(
+        CancellationToken token = default) =>
         Task.FromResult<IReadOnlyList<EnforcementOrderDetailedView>>(
             EnforcementOrderData.GetEnforcementOrdersIncludeAttachments().AsQueryable()
                 .FilterForRecentlyExecuted()
@@ -128,7 +125,8 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
                 .Select(e => new EnforcementOrderDetailedView(e))
                 .ToList());
 
-    public Task<IReadOnlyList<EnforcementOrderAdminSummaryView>> ListDraftEnforcementOrdersAsync() =>
+    public Task<IReadOnlyList<EnforcementOrderAdminSummaryView>> ListDraftEnforcementOrdersAsync(
+        CancellationToken token = default) =>
         Task.FromResult<IReadOnlyList<EnforcementOrderAdminSummaryView>>(
             EnforcementOrderData.GetEnforcementOrdersIncludeAttachments().AsQueryable()
                 .FilterForDrafts()
@@ -136,7 +134,8 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
                 .Select(e => new EnforcementOrderAdminSummaryView(e))
                 .ToList());
 
-    public Task<IReadOnlyList<EnforcementOrderAdminSummaryView>> ListPendingEnforcementOrdersAsync() =>
+    public Task<IReadOnlyList<EnforcementOrderAdminSummaryView>> ListPendingEnforcementOrdersAsync(
+        CancellationToken token = default) =>
         Task.FromResult<IReadOnlyList<EnforcementOrderAdminSummaryView>>(
             EnforcementOrderData.GetEnforcementOrdersIncludeAttachments().AsQueryable()
                 .FilterForPending()
@@ -144,7 +143,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
                 .Select(e => new EnforcementOrderAdminSummaryView(e))
                 .ToList());
 
-    public async Task<int> CreateAsync(EnforcementOrderCreate resource)
+    public async Task<int> CreateAsync(EnforcementOrderCreate resource, CancellationToken token = default)
     {
         resource.TrimAll();
         var id = EnforcementOrderData.EnforcementOrders.Max(e => e.Id) + 1;
@@ -186,7 +185,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
         return Task.CompletedTask;
     }
 
-    public Task AddAttachmentAsync(int orderId, IFormFile file)
+    public Task AddAttachmentAsync(int orderId, IFormFile file, CancellationToken token = default)
     {
         if (!EnforcementOrderData.EnforcementOrders.AsQueryable().Any(e => e.Id == orderId))
             throw new ArgumentException($"Order ID {orderId} does not exist.", nameof(orderId));
@@ -220,7 +219,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
         AttachmentData.Attachments.Add(attachment);
     }
 
-    public Task DeleteAttachmentAsync(int orderId, Guid attachmentId)
+    public Task DeleteAttachmentAsync(int orderId, Guid attachmentId, CancellationToken token = default)
     {
         if (!EnforcementOrderData.EnforcementOrders.AsQueryable().Any(e => e.Id == orderId))
             throw new ArgumentException($"Order ID {orderId} does not exist.", nameof(orderId));

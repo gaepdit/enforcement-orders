@@ -7,6 +7,7 @@ public class CurrentProposedModel : PageModel
 {
     public IReadOnlyList<EnforcementOrderDetailedView> Orders { get; private set; } = null!;
 
-    public async Task OnGetAsync([FromServices] IEnforcementOrderRepository repository) =>
-        Orders = await repository.ListCurrentProposedEnforcementOrdersAsync();
+    public async Task OnGetAsync([FromServices] IEnforcementOrderRepository repository,
+        CancellationToken token = default) =>
+        Orders = await repository.ListCurrentProposedEnforcementOrdersAsync(token);
 }

@@ -50,9 +50,6 @@ public sealed class LocalEpdContactRepository : IEpdContactRepository
         return Task.CompletedTask;
     }
 
-    public Task<bool> ExistsAsync(int id, CancellationToken token = default) =>
-        Task.FromResult(EpdContactData.EpdContacts.Exists(e => e.Id == id));
-
     public void Dispose()
     {
         // Method intentionally left empty.

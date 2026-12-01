@@ -39,10 +39,6 @@ public sealed class LocalLegalAuthorityRepository : ILegalAuthorityRepository
         return Task.CompletedTask;
     }
 
-
-    public Task<bool> ExistsAsync(int id, CancellationToken token = default) =>
-        Task.FromResult(LegalAuthorityData.LegalAuthorities.Exists(e => e.Id == id));
-
     public Task<bool> NameExistsAsync(string name, CancellationToken token = default) =>
         Task.FromResult(LegalAuthorityData.LegalAuthorities.Exists(e => e.AuthorityName == name));
 

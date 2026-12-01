@@ -10,10 +10,10 @@ public sealed class EpdContactRepository(EnfoDbContext context) : IEpdContactRep
 {
     private readonly EnfoDbContext _context = Guard.NotNull(context);
 
-    public async Task<EpdContactViewDto> GetAsync(int id, CancellationToken token)
+    public async Task<EpdContactViewDto> GetAsync(int id, CancellationToken token = default)
     {
         var item = await _context.EpdContacts.AsNoTracking()
-            .SingleOrDefaultAsync(e => e.Id == id, cancellationToken: token).ConfigureAwait(false);
+            .SingleOrDefaultAsync(e => e.Id == id, token).ConfigureAwait(false);
 
         return item == null ? null : new EpdContactViewDto(item);
     }
@@ -24,9 +24,9 @@ public sealed class EpdContactRepository(EnfoDbContext context) : IEpdContactRep
             .Where(e => e.Active || includeInactive)
             .OrderBy(e => e.ContactName)
             .Select(e => new EpdContactViewDto(e))
-            .ToListAsync(cancellationToken: token).ConfigureAwait(false);
+            .ToListAsync(token).ConfigureAwait(false);
 
-    public async Task<int> CreateAsync(EpdContactCommand resource, CancellationToken token)
+    public async Task<int> CreateAsync(EpdContactCommand resource, CancellationToken token = default)
     {
         var item = new EpdContact(resource);
         _context.EpdContacts.Add(item);
@@ -34,7 +34,7 @@ public sealed class EpdContactRepository(EnfoDbContext context) : IEpdContactRep
         return item.Id;
     }
 
-    public async Task UpdateAsync(int id, EpdContactCommand resource, CancellationToken token)
+    public async Task UpdateAsync(int id, EpdContactCommand resource, CancellationToken token = default)
     {
         var item = (await _context.EpdContacts.FindAsync([id], token).ConfigureAwait(false))
                    ?? throw new ArgumentException($"ID ({id}) not found.", nameof(resource));
@@ -43,16 +43,13 @@ public sealed class EpdContactRepository(EnfoDbContext context) : IEpdContactRep
         await _context.SaveChangesAsync(token).ConfigureAwait(false);
     }
 
-    public async Task UpdateStatusAsync(int id, bool newActiveStatus, CancellationToken token)
+    public async Task UpdateStatusAsync(int id, bool newActiveStatus, CancellationToken token = default)
     {
         var item = await _context.EpdContacts.FindAsync([id], token).ConfigureAwait(false)
                    ?? throw new ArgumentException($"ID ({id}) not found.", nameof(id));
         item.Active = newActiveStatus;
         await _context.SaveChangesAsync(token).ConfigureAwait(false);
     }
-
-    public Task<bool> ExistsAsync(int id, CancellationToken token) =>
-        _context.EpdContacts.AnyAsync(e => e.Id == id, cancellationToken: token);
 
     public void Dispose() => _context.Dispose();
 }

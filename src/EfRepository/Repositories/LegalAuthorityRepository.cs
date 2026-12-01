@@ -10,10 +10,10 @@ public sealed class LegalAuthorityRepository(EnfoDbContext context) : ILegalAuth
 {
     private readonly EnfoDbContext _context = Guard.NotNull(context);
 
-    public async Task<LegalAuthorityViewDto> GetAsync(int id, CancellationToken token)
+    public async Task<LegalAuthorityViewDto> GetAsync(int id, CancellationToken token = default)
     {
         var item = await _context.LegalAuthorities.AsNoTracking()
-            .SingleOrDefaultAsync(e => e.Id == id, cancellationToken: token).ConfigureAwait(false);
+            .SingleOrDefaultAsync(e => e.Id == id, token).ConfigureAwait(false);
 
         return item == null ? null : new LegalAuthorityViewDto(item);
     }
@@ -27,7 +27,7 @@ public sealed class LegalAuthorityRepository(EnfoDbContext context) : ILegalAuth
             .ToListAsync(token).ConfigureAwait(false);
 
 
-    public async Task<int> CreateAsync(LegalAuthorityCreateDto resource, CancellationToken token)
+    public async Task<int> CreateAsync(LegalAuthorityCreateDto resource, CancellationToken token = default)
     {
         var item = new LegalAuthority { AuthorityName = resource.AuthorityName.Trim() };
         _context.LegalAuthorities.Add(item);
@@ -36,7 +36,7 @@ public sealed class LegalAuthorityRepository(EnfoDbContext context) : ILegalAuth
         return item.Id;
     }
 
-    public async Task UpdateAsync(int id, LegalAuthorityUpdateDto resource, CancellationToken token)
+    public async Task UpdateAsync(int id, LegalAuthorityUpdateDto resource, CancellationToken token = default)
     {
         var item = (await _context.LegalAuthorities.FindAsync([id], token).ConfigureAwait(false))
                    ?? throw new ArgumentException($"ID ({id}) not found.", nameof(resource));
@@ -46,13 +46,10 @@ public sealed class LegalAuthorityRepository(EnfoDbContext context) : ILegalAuth
         await _context.SaveChangesAsync(token).ConfigureAwait(false);
     }
 
-    public Task<bool> ExistsAsync(int id, CancellationToken token) =>
-        _context.LegalAuthorities.AnyAsync(e => e.Id == id, cancellationToken: token);
-
-    public Task<bool> NameExistsAsync(string name, CancellationToken token) =>
+    public Task<bool> NameExistsAsync(string name, CancellationToken token = default) =>
         _context.LegalAuthorities.AsNoTracking().AnyAsync(e => e.AuthorityName == name, token);
 
-    public async Task<int?> FindIdByNameAsync(string name, CancellationToken token) =>
+    public async Task<int?> FindIdByNameAsync(string name, CancellationToken token = default) =>
         (await _context.LegalAuthorities.AsNoTracking()
             .SingleOrDefaultAsync(e => e.AuthorityName == name, token)
             .ConfigureAwait(false))?.Id;

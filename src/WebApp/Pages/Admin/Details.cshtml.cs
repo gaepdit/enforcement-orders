@@ -18,19 +18,19 @@ public class DetailsModel(IEnforcementOrderRepository repository) : PageModel
 
     public EnforcementOrderAdminView Item { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync()
+    public async Task<IActionResult> OnGetAsync(CancellationToken token = default)
     {
         if (Id == 0) return NotFound();
-        Item = await repository.GetAdminViewAsync(Id);
+        Item = await repository.GetAdminViewAsync(Id, token);
         if (Item == null) return NotFound("ID not found.");
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAddAttachmentAsync()
+    public async Task<IActionResult> OnPostAddAttachmentAsync(CancellationToken token = default)
     {
         if (!User.IsInRole(AppRole.OrderAdministrator)) return Forbid();
 
-        Item = await repository.GetAdminViewAsync(Id);
+        Item = await repository.GetAdminViewAsync(Id, token);
         if (Item == null) return NotFound("ID not found.");
 
         if (Item.Deleted)
@@ -61,15 +61,15 @@ public class DetailsModel(IEnforcementOrderRepository repository) : PageModel
             return Page();
         }
 
-        await repository.AddAttachmentAsync(Id, Attachment);
+        await repository.AddAttachmentAsync(Id, Attachment, token);
         return RedirectToPage("Details", null, new { Id }, "attachments");
     }
 
-    public async Task<IActionResult> OnPostDeleteAttachmentAsync(Guid attachmentId)
+    public async Task<IActionResult> OnPostDeleteAttachmentAsync(Guid attachmentId, CancellationToken token)
     {
         if (!User.IsInRole(AppRole.OrderAdministrator)) return Forbid();
 
-        Item = await repository.GetAdminViewAsync(Id);
+        Item = await repository.GetAdminViewAsync(Id, token);
         if (Item == null) return BadRequest("ID not found.");
 
         if (Item.Deleted)
@@ -79,7 +79,7 @@ public class DetailsModel(IEnforcementOrderRepository repository) : PageModel
             return Page();
         }
 
-        await repository.DeleteAttachmentAsync(Id, attachmentId);
+        await repository.DeleteAttachmentAsync(Id, attachmentId, token);
         return RedirectToPage("Details", null, new { Id }, "attachments");
     }
 }

@@ -31,7 +31,8 @@ public class AddModel(
         Item = new EnforcementOrderCreate();
     }
 
-    public async Task<IActionResult> OnPostAsync([FromServices] IValidator<EnforcementOrderCreate> validator)
+    public async Task<IActionResult> OnPostAsync([FromServices] IValidator<EnforcementOrderCreate> validator,
+        CancellationToken token = default)
     {
         await validator.ApplyValidationAsync(Item, ModelState);
 
@@ -41,7 +42,7 @@ public class AddModel(
             return Page();
         }
 
-        var id = await order.CreateAsync(Item);
+        var id = await order.CreateAsync(Item, token);
         TempData.SetDisplayMessage(DisplayMessage.AlertContext.Success,
             "The new Enforcement Order has been successfully added.");
         return RedirectToPage("Details", new { id });
