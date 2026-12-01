@@ -125,7 +125,7 @@
                     {
                         <tr class="align-middle">
                             <th class="fw-normal" scope="row">
-                                <a asp-page="/Attachment" asp-route-id="@item.Id.ToString()" asp-route-fileName="@item.FileName" target="_blank"
+                                <a asp-page="/Attachment" asp-route-id="@item.Id" asp-route-fileName="@item.FileName" target="_blank"
                                    class="text-decoration-hover link-offset-2 no-external-link" target="_blank">
                                     <partial name="Shared/_AppIconsPartial" model="@AppIcon.Pdf"
                                              view-data="new ViewDataDictionary(ViewData)" view-data-CssClass="@("me-1")" />@item.FileName
@@ -169,12 +169,12 @@
         <div>
             @if (Model.Item.Deleted)
             {
-                <a asp-page="Restore" asp-route-id="@Model.Item.Id.ToString()" class="btn btn-outline-warning">Restore deleted order</a>
+                <a asp-page="Restore" asp-route-id="@Model.Item.Id" class="btn btn-outline-warning">Restore deleted order</a>
             }
             else
             {
-                <a asp-page="Edit" asp-route-id="@Model.Item.Id.ToString()" class="btn btn-outline-primary me-2">Edit</a>
-                <a asp-page="Delete" asp-route-id="@Model.Item.Id.ToString()" class="btn btn-outline-danger">Delete</a>
+                <a asp-page="Edit" asp-route-id="@Model.Item.Id" class="btn btn-outline-primary me-2">Edit</a>
+                <a asp-page="Delete" asp-route-id="@Model.Item.Id" class="btn btn-link link-danger">Delete</a>
             }
         </div>
     }

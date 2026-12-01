@@ -63,7 +63,8 @@
                             <em>@enfo.County County</em>
                         </th>
                         <td>@Html.DisplayFor(_ => enfo.CommentPeriodClosesDate, DisplayTemplate.DateTimeNullableAsShort)</td>
-                        <td><a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id.ToString()">View</a></td>
+                        <td><a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id">View</a>
+                        </td>
                     </tr>
                 }
                 </tbody>
@@ -109,7 +110,8 @@
                             <em>@enfo.County County</em>
                         </th>
                         <td>@Html.DisplayFor(_ => enfo.ExecutedDate, DisplayTemplate.DateTimeNullableAsShort)</td>
-                        <td><a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id.ToString()">View</a></td>
+                        <td><a asp-page="Details" class="btn btn-sm btn-outline-info" asp-route-id="@enfo.Id">View</a>
+                        </td>
                     </tr>
                 }
                 </tbody>

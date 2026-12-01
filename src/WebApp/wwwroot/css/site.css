@@ -6,6 +6,10 @@
 }
 
 /* Light mode theme colors */
+:root, [data-bs-theme="light"] {
+    --bs-danger-text-emphasis: hsl(355, 65%, 40%);
+}
+
 .text-bg-brand {
     background-color: hsl(var(--base-hue), 75%, 91%);
     color: hsl(210, 11%, 15%);
@@ -54,6 +58,10 @@
 }
 
 /* Dark mode theme colors */
+[data-bs-theme="dark"] {
+    --bs-danger-text-emphasis: #ea868f;
+}
+
 [data-bs-theme="dark"] .text-bg-brand {
     background-color: hsl(var(--base-hue), 75%, 13%);
     color: hsl(var(--base-hue), 0%, 100%);
@@ -116,39 +124,47 @@ html {
 
 /* Fix color accessibility
 -------------------------------------------------- */
-html:not([data-bs-theme="dark"]) .btn-primary {
-    --bs-btn-color: hsl(0, 0%, 100%);
-    --bs-btn-bg: hsl(210, 76%, 43%);
-    --bs-btn-border-color: hsl(210, 76%, 38%);
-}
-
-html:not([data-bs-theme="dark"]) .text-warning {
-    color: hsl(45, 100%, 29%) !important;
-}
-
-html:not([data-bs-theme="dark"]) .text-danger-emphasis {
-    color: hsl(355, 70%, 54%) !important;
-}
-
 html:not([data-bs-theme="dark"]) .bg-dark-subtle .text-danger-emphasis {
     color: hsl(355, 98%, 24%) !important;
 }
 
-/* Fix for table rows with "secondary" background color in dark mode */
-.table > :not(caption) > .bg-secondary-subtle > * {
-    background-color: var(--bs-secondary-bg-subtle) !important;
+.link-warning, .text-warning {
+    color: rgb(145, 107, 0) !important;
 }
 
-/* Fix for "warning" button in light mode */
+[data-bs-theme="dark"] .link-warning,
+[data-bs-theme="dark"] .text-warning {
+    color: rgb(255, 193, 7) !important;
+}
+
+.link-warning:focus,
+.link-warning:hover {
+    color: rgb(123, 95, 24) !important;
+    text-decoration-color: rgb(123, 95, 24) !important;
+}
+
+[data-bs-theme="dark"] .link-warning:focus,
+[data-bs-theme="dark"] .link-warning:hover {
+    color: rgb(229, 174, 8) !important;
+    text-decoration-color: rgb(229, 174, 8) !important;
+}
+
+/* Accessibility fixes for outlined buttons */
 html:not([data-bs-theme="dark"]) .btn-outline-warning {
-    --bs-btn-color: #b98b00;
-    --bs-btn-border-color: #b98b00;
-    --bs-btn-bg: #fff;
+    --bs-btn-color: oklch(0.6 0.17 84.92);
+    --bs-btn-border-color: oklch(0.75 0.17 84.92);
 }
 
-/* Fix for "info" outline buttons in light mode */
-html:not([data-bs-theme="dark"]) .btn-outline-info {
-    --bs-btn-color: #055160;
+.btn-outline-info {
+    --bs-btn-color: oklch(0.46 0.14 218.06);
+}
+
+[data-bs-theme="dark"] .btn-outline-info {
+    --bs-btn-color: oklch(0.9 0.14 218.06);
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: hsl(208 7% 85%);
 }
 
 /* Nav bar logo

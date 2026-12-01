@@ -100,7 +100,7 @@
                     @foreach (var item in Model.Item.Attachments)
                     {
                         <li class="mb-3">
-                            <a asp-page="/Attachment" asp-route-id="@item.Id.ToString()" asp-route-fileName="@item.FileName"
+                            <a asp-page="/Attachment" asp-route-id="@item.Id" asp-route-fileName="@item.FileName"
                                class="text-decoration-hover link-offset-2 no-external-link" target="_blank">
                                 <partial name="Shared/_AppIconsPartial" model="@AppIcon.Pdf" />
                                 @item.FileName

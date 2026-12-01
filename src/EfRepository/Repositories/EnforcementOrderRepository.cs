@@ -276,22 +276,22 @@ public sealed class EnforcementOrderRepository(
         }
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(int id, CancellationToken token = default)
     {
-        var item = await context.EnforcementOrders.FindAsync(id).ConfigureAwait(false)
+        var item = await context.EnforcementOrders.FindAsync([id], token).ConfigureAwait(false)
                    ?? throw new ArgumentException($"ID ({id}) not found.", nameof(id));
 
         item.Deleted = true;
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await context.SaveChangesAsync(token).ConfigureAwait(false);
     }
 
-    public async Task RestoreAsync(int id)
+    public async Task RestoreAsync(int id, CancellationToken token = default)
     {
-        var item = await context.EnforcementOrders.FindAsync(id).ConfigureAwait(false)
+        var item = await context.EnforcementOrders.FindAsync([id], token).ConfigureAwait(false)
                    ?? throw new ArgumentException($"ID ({id}) not found.", nameof(id));
 
         item.Deleted = false;
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await context.SaveChangesAsync(token).ConfigureAwait(false);
     }
 
     public void Dispose() => context.Dispose();

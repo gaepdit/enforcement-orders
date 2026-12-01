@@ -31,6 +31,6 @@ public interface IEnforcementOrderRepository : IDisposable
     Task UpdateAsync(int id, EnforcementOrderUpdate resource, CancellationToken token = default);
     Task AddAttachmentAsync(int orderId, IFormFile file);
     Task DeleteAttachmentAsync(int orderId, Guid attachmentId);
-    Task DeleteAsync(int id);
-    Task RestoreAsync(int id);
+    Task DeleteAsync(int id, CancellationToken token = default);
+    Task RestoreAsync(int id, CancellationToken token = default);
 }

@@ -20,7 +20,11 @@ public class SearchModel(IEnforcementOrderRepository repository, ILegalAuthority
     public SelectList LegalAuthoritiesSelectList { get; private set; } = null!;
     public bool ShowResults { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken token = default) => await GetLegalAuthoritiesSelectListAsync(token);
+    public async Task OnGetAsync(CancellationToken token = default)
+    {
+        Spec = new EnforcementOrderAdminSpec();
+        await GetLegalAuthoritiesSelectListAsync(token);
+    }
 
     public async Task OnGetSearchAsync(EnforcementOrderAdminSpec spec,
         [FromQuery] int p = 1, CancellationToken token = default)

@@ -82,8 +82,8 @@
                             @foreach (var state in Enum.GetValues<ActivityState>())
                             {
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" asp-for="Spec.Status" value="@state.ToString()"
-                                           id="Spec_Status_@state.ToString()">
+                                    <input class="form-check-input" type="radio" asp-for="Spec.Status"
+                                           value="@state.ToString()" id="Spec_Status_@state.ToString()">
                                     <label class="form-check-label" for="Spec_Status_@state.ToString()">
                                         @state.GetDescription()
                                     </label>
@@ -127,7 +127,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md my-3">
+                    <div class="col-md mb-3">
                         <fieldset>
                             <legend>Attachments</legend>
                             <div class="form-check">
@@ -136,7 +136,7 @@
                             </div>
                         </fieldset>
                     </div>
-                    <div class="col-md my-3">
+                    <div class="col-md mb-3">
                         <fieldset>
                             <legend>Deleted Records</legend>
                             <div class="form-check">
@@ -217,7 +217,7 @@
                                 }
                             </td>
                             <td data-label="Link" class="text-md-end">
-                                <a asp-page="Details" class="btn btn-sm btn-outline-primary ms-1 ms-md-0" asp-route-id="@enfo.Id.ToString()">View</a>
+                                <a asp-page="Details" class="btn btn-sm btn-outline-primary ms-1 ms-md-0" asp-route-id="@enfo.Id">View</a>
                             </td>
                         </tr>
                     }

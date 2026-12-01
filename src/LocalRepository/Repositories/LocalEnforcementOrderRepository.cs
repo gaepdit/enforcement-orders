@@ -246,9 +246,9 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
         return Task.CompletedTask;
     }
 
-    public Task DeleteAsync(int id) => SetWhetherDeleted(id, true);
+    public Task DeleteAsync(int id, CancellationToken token = default) => SetWhetherDeleted(id, true);
 
-    public Task RestoreAsync(int id) => SetWhetherDeleted(id, false);
+    public Task RestoreAsync(int id, CancellationToken token = default) => SetWhetherDeleted(id, false);
 
     private static Task SetWhetherDeleted(int id, bool deleted)
     {
