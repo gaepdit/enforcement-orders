@@ -18,18 +18,18 @@ public class SearchModel(IEnforcementOrderRepository order, ILegalAuthorityRepos
     public SelectList LegalAuthoritiesSelectList { get; private set; } = null!;
     public bool ShowResults { get; private set; }
 
-    public async Task OnGetAsync() => await PopulateSelectListsAsync();
+    public async Task OnGetAsync(CancellationToken token = default) => await PopulateSelectListsAsync(token);
 
     public async Task OnGetSearchAsync(EnforcementOrderSpec spec, [FromQuery] int p = 1,
         CancellationToken token = default)
     {
         Spec = spec.TrimAll();
         SearchResults = await order.ListAsync(Spec, new PaginationSpec(p, GlobalConstants.PageSize), token);
-        await PopulateSelectListsAsync();
+        await PopulateSelectListsAsync(token);
         ShowResults = true;
     }
 
-    private async Task<SelectList> PopulateSelectListsAsync() =>
-        LegalAuthoritiesSelectList = new SelectList(await legalAuthority.ListAsync(),
+    private async Task<SelectList> PopulateSelectListsAsync(CancellationToken token) =>
+        LegalAuthoritiesSelectList = new SelectList(await legalAuthority.ListAsync(token: token),
             nameof(LegalAuthorityViewDto.Id), nameof(LegalAuthorityViewDto.AuthorityName));
 }

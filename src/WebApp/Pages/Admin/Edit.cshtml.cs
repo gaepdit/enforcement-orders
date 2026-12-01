@@ -9,7 +9,6 @@ using Enfo.WebApp.Models;
 using Enfo.WebApp.Platform.PageModelHelpers;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace Enfo.WebApp.Pages.Admin;
 
@@ -20,72 +19,58 @@ public class EditModel(
     IEpdContactRepository contactRepository)
     : PageModel
 {
+    [FromRoute]
+    public int Id { get; set; }
+
     [BindProperty]
-    public EnforcementOrderUpdate Item { get; set; }
+    public EnforcementOrderUpdate Item { get; set; } = null!;
 
     [BindProperty, HiddenInput]
-    public string OriginalOrderNumber { get; set; }
+    public string OriginalOrderNumber { get; set; } = null!;
 
-    // Select Lists
-    public SelectList EpdContactsSelectList { get; private set; }
-    public SelectList LegalAuthoritiesSelectList { get; private set; }
+    public SelectList EpdContactsSelectList { get; private set; } = null!;
+    public SelectList LegalAuthoritiesSelectList { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(CancellationToken token = default)
     {
-        if (id == null) return NotFound();
-        var originalItem = await orderRepository.GetAdminViewAsync(id.Value);
+        if (Id == 0) return RedirectToPage("Index");
+
+        var originalItem = await orderRepository.GetAdminViewAsync(Id, token);
         if (originalItem == null) return NotFound("ID not found.");
 
         if (originalItem.Deleted)
         {
             TempData.SetDisplayMessage(DisplayMessage.AlertContext.Warning,
                 "This Enforcement Order is deleted and cannot be edited.");
-            return RedirectToPage("Details", new { id });
+            return RedirectToPage("Details", new { Id });
         }
 
         Item = new EnforcementOrderUpdate(originalItem);
         OriginalOrderNumber = originalItem.OrderNumber;
+
         await PopulateSelectListsAsync();
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync([FromServices] IValidator<EnforcementOrderUpdate> validator)
+    public async Task<IActionResult> OnPostAsync([FromServices] IValidator<EnforcementOrderUpdate> validator,
+        CancellationToken token = default)
     {
-        var originalItem = await orderRepository.GetAdminViewAsync(Item.Id);
-        if (originalItem == null) return NotFound();
+        var originalItem = await orderRepository.GetAdminViewAsync(Id, token);
+        if (originalItem == null || originalItem.Deleted) return BadRequest();
 
-        if (originalItem.Deleted)
-        {
-            TempData.SetDisplayMessage(DisplayMessage.AlertContext.Warning,
-                "This Enforcement Order is deleted and cannot be edited.");
-            return RedirectToPage("Details", new { Item.Id });
-        }
-
-        await validator.ApplyValidationAsync(Item, ModelState);
+        await validator.ApplyValidationAsync(Item, ModelState, Id);
 
         if (!ModelState.IsValid)
         {
+            OriginalOrderNumber = originalItem.OrderNumber;
             await PopulateSelectListsAsync();
             return Page();
         }
 
-        try
-        {
-            await orderRepository.UpdateAsync(Item);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!await orderRepository.ExistsAsync(Item.Id))
-            {
-                return NotFound();
-            }
-
-            throw;
-        }
-
+        await orderRepository.UpdateAsync(originalItem.Id, Item, token);
         TempData.SetDisplayMessage(DisplayMessage.AlertContext.Success,
             "The Enforcement Order has been successfully updated.");
-        return RedirectToPage("Details", new { Item.Id });
+        return RedirectToPage("Details", new { Id });
     }
 
     private async Task PopulateSelectListsAsync()

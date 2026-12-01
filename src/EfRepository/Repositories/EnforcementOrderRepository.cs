@@ -36,14 +36,14 @@ public sealed class EnforcementOrderRepository(
         return item == null ? null : new EnforcementOrderDetailedView(item);
     }
 
-    public async Task<EnforcementOrderAdminView> GetAdminViewAsync(int id)
+    public async Task<EnforcementOrderAdminView> GetAdminViewAsync(int id, CancellationToken token = default)
     {
         var item = (await context.EnforcementOrders.AsNoTracking()
             .Include(e => e.CommentContact)
             .Include(e => e.HearingContact)
             .Include(e => e.LegalAuthority)
             .Include(e => e.Attachments)
-            .SingleOrDefaultAsync(e => e.Id == id).ConfigureAwait(false));
+            .SingleOrDefaultAsync(e => e.Id == id, token).ConfigureAwait(false));
 
         return item == null ? null : new EnforcementOrderAdminView(item);
     }
@@ -103,7 +103,7 @@ public sealed class EnforcementOrderRepository(
     }
 
     public async Task<PaginatedResult<EnforcementOrderAdminSummaryView>> ListAdminAsync(
-        EnforcementOrderAdminSpec spec, PaginationSpec paging)
+        EnforcementOrderAdminSpec spec, PaginationSpec paging, CancellationToken token = default)
     {
         Guard.NotNull(spec);
         Guard.NotNull(paging);
@@ -116,9 +116,9 @@ public sealed class EnforcementOrderRepository(
             .Include(e => e.LegalAuthority)
             .ApplyPagination(paging)
             .Select(e => new EnforcementOrderAdminSummaryView(e))
-            .ToListAsync().ConfigureAwait(false);
+            .ToListAsync(token).ConfigureAwait(false);
 
-        var count = await filteredItems.CountAsync().ConfigureAwait(false);
+        var count = await filteredItems.CountAsync(token).ConfigureAwait(false);
 
         return new PaginatedResult<EnforcementOrderAdminSummaryView>(items, count, paging);
     }
@@ -131,9 +131,10 @@ public sealed class EnforcementOrderRepository(
         return item != null && (!onlyPublic || item.GetIsPublic);
     }
 
-    public Task<bool> OrderNumberExistsAsync(string orderNumber, int? ignoreId = null) =>
+    public Task<bool> OrderNumberExistsAsync(string orderNumber, int? ignoreId = null,
+        CancellationToken token = default) =>
         context.EnforcementOrders.AsNoTracking()
-            .AnyAsync(e => e.OrderNumber == orderNumber && !e.Deleted && e.Id != ignoreId);
+            .AnyAsync(e => e.OrderNumber == orderNumber && !e.Deleted && e.Id != ignoreId, cancellationToken: token);
 
     // Current Proposed are public proposed orders (publication date in the past)
     // with comment close date in the future
@@ -192,18 +193,18 @@ public sealed class EnforcementOrderRepository(
         return item.Id;
     }
 
-    public async Task UpdateAsync(EnforcementOrderUpdate resource)
+    public async Task UpdateAsync(int id, EnforcementOrderUpdate resource, CancellationToken token = default)
     {
         Guard.NotNull(resource);
 
-        var item = await context.EnforcementOrders.FindAsync(resource.Id).ConfigureAwait(false)
-                   ?? throw new ArgumentException($"ID ({resource.Id}) not found.", nameof(resource));
+        var item = await context.EnforcementOrders.FindAsync([id], token).ConfigureAwait(false)
+                   ?? throw new ArgumentException($"ID ({id}) not found.", nameof(resource));
 
         if (item.Deleted)
             throw new ArgumentException("A deleted Enforcement Order cannot be modified.", nameof(resource));
 
         item.ApplyUpdate(resource);
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await context.SaveChangesAsync(token).ConfigureAwait(false);
     }
 
     public async Task AddAttachmentAsync(int orderId, IFormFile file)

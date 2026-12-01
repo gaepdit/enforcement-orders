@@ -163,13 +163,16 @@ public class EnforcementOrder : IdentifiedEntity, IAuditable
         resource.TrimAll();
         Cause = Guard.NotNullOrWhiteSpace(resource.Cause);
         CommentContactId = IsProposedOrder ? resource.CommentContactId : null;
-        CommentPeriodClosesDate = IsProposedOrder ? resource.CommentPeriodClosesDate : null;
+        CommentPeriodClosesDate =
+            IsProposedOrder ? resource.CommentPeriodClosesDate?.ToDateTime(TimeOnly.MinValue) : null;
         County = Guard.NotNullOrWhiteSpace(resource.County);
-        ExecutedDate = resource.IsExecutedOrder ? resource.ExecutedDate : null;
-        ExecutedOrderPostedDate = resource.IsExecutedOrder ? resource.ExecutedOrderPostedDate : null;
+        ExecutedDate = resource.IsExecutedOrder ? resource.ExecutedDate?.ToDateTime(TimeOnly.MinValue) : null;
+        ExecutedOrderPostedDate = resource.IsExecutedOrder
+            ? resource.ExecutedOrderPostedDate?.ToDateTime(TimeOnly.MinValue)
+            : null;
         FacilityName = Guard.NotNullOrWhiteSpace(resource.FacilityName);
         HearingCommentPeriodClosesDate =
-            resource.IsHearingScheduled ? resource.HearingCommentPeriodClosesDate : null;
+            resource.IsHearingScheduled ? resource.HearingCommentPeriodClosesDate?.ToDateTime(TimeOnly.MinValue) : null;
         HearingContactId = resource.IsHearingScheduled ? resource.HearingContactId : null;
         HearingDate = resource.IsHearingScheduled ? resource.HearingDate : null;
         HearingLocation = resource.IsHearingScheduled ? resource.HearingLocation : null;
@@ -178,7 +181,8 @@ public class EnforcementOrder : IdentifiedEntity, IAuditable
         IsHearingScheduled = resource.IsHearingScheduled;
         LegalAuthorityId = resource.LegalAuthorityId;
         OrderNumber = Guard.NotNullOrWhiteSpace(resource.OrderNumber);
-        ProposedOrderPostedDate = IsProposedOrder ? resource.ProposedOrderPostedDate : null;
+        ProposedOrderPostedDate =
+            IsProposedOrder ? resource.ProposedOrderPostedDate?.ToDateTime(TimeOnly.MinValue) : null;
         PublicationStatus = GetEntityPublicationProgress(resource.Progress);
         Requirements = resource.Requirements;
         SettlementAmount = resource.SettlementAmount;

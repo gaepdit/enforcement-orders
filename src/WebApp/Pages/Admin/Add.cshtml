@@ -14,9 +14,10 @@
 <div class="p-3 border border-primary-subtle rounded-3 bg-light-subtle">
     <form method="post">
         <div asp-validation-summary="All" class="alert alert-danger d-flex align-items-center" role="alert">
-            <partial name="Shared/_AppIconsPartial" model="@AppIcon.WarningIcon" view-data="new ViewDataDictionary(ViewData)"
-                     view-data-CssClass="@("me-2")" />
+            <partial name="Shared/_AppIconsPartial" model="@AppIcon.WarningIcon"
+                     view-data="new ViewDataDictionary(ViewData)" view-data-CssClass="@("me-2")" />
         </div>
+
         <fieldset>
             <legend>Facility Information</legend>
             <div class="row">
@@ -51,7 +52,7 @@
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    @Html.EditorFor(model => model.Item.SettlementAmount, EditorTemplate.InputDecimalNullable,
+                    @Html.EditorFor(model => model.Item.SettlementAmount, EditorTemplate.DecimalNullable,
                         additionalViewData: new { Min = 0.01m })
                 </div>
             </div>
@@ -82,7 +83,7 @@
                         additionalViewData: new { Items = Model.EpdContactsSelectList, Placeholder = "→ Select Contact for Comments" })
                 </div>
                 <div class="col-md mb-3">
-                    @Html.EditorFor(model => model.Item.CommentPeriodClosesDate, EditorTemplate.InputDateOnlyNullable)
+                    @Html.EditorFor(model => model.Item.CommentPeriodClosesDate, EditorTemplate.DateOnlyNullable)
                 </div>
             </div>
         </fieldset>
@@ -90,7 +91,7 @@
         <fieldset id="executed-fieldset">
             <legend>Executed Order Details</legend>
             <div class="mb-3">
-                @Html.EditorFor(model => model.Item.ExecutedDate, EditorTemplate.InputDateOnlyNullable)
+                @Html.EditorFor(model => model.Item.ExecutedDate, EditorTemplate.DateOnlyNullable)
             </div>
         </fieldset>
 
@@ -102,15 +103,15 @@
             <div id="public-hearing-details">
                 <div class="row">
                     <div class="col-md">
-                        <div class="col-md mb-3">
-                            @Html.EditorFor(model => model.Item.HearingDate, EditorTemplate.InputDateTimeNullable)
+                        <div class="mb-3">
+                            @Html.EditorFor(model => model.Item.HearingDate, EditorTemplate.DateTimeNullable)
                         </div>
-                        <div class="col-md mb-3">
+                        <div class="mb-3">
                             @Html.EditorFor(model => model.Item.HearingContactId, EditorTemplate.Select,
                                 additionalViewData: new { Items = Model.EpdContactsSelectList, Placeholder = "→ Select Contact for Hearing Comments" })
                         </div>
-                        <div class="col-md mb-3">
-                            @Html.EditorFor(model => model.Item.HearingCommentPeriodClosesDate, EditorTemplate.InputDateOnlyNullable)
+                        <div class="mb-3">
+                            @Html.EditorFor(model => model.Item.HearingCommentPeriodClosesDate, EditorTemplate.DateOnlyNullable)
                         </div>
                     </div>
                     <div class="col-md mb-3">
@@ -139,16 +140,15 @@
                 <div class="col-md-6 mb-3">
                     <div id="publication-date">
                         <div id="proposed-published">
-                            @Html.EditorFor(model => model.Item.ProposedOrderPostedDate, EditorTemplate.InputDateOnlyNullable)
+                            @Html.EditorFor(model => model.Item.ProposedOrderPostedDate, EditorTemplate.DateOnlyNullable)
                         </div>
                         <div id="executed-published">
-                            @Html.EditorFor(model => model.Item.ExecutedOrderPostedDate, EditorTemplate.InputDateOnlyNullable)
+                            @Html.EditorFor(model => model.Item.ExecutedOrderPostedDate, EditorTemplate.DateOnlyNullable)
                         </div>
                     </div>
                 </div>
             </div>
         </fieldset>
-
 
         <div class="mt-3 mb-1">
             <button id="SubmitButton" type="submit" class="btn btn-primary col-6 col-sm-4 col-lg-3 me-2">

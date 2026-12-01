@@ -21,7 +21,7 @@ public class OrderNumberExistsTests
     public async Task WhenExistsInADifferentCase_ReturnsTrue()
     {
         using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
-        var orderNumber = EnforcementOrderData.EnforcementOrders[0].OrderNumber.ToLower();
+        var orderNumber = EnforcementOrderData.EnforcementOrders[0].OrderNumber.ToLowerInvariant();
 
         var result = await repository.OrderNumberExistsAsync(orderNumber);
 

@@ -24,7 +24,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
         return Task.FromResult(order);
     }
 
-    public Task<EnforcementOrderAdminView> GetAdminViewAsync(int id)
+    public Task<EnforcementOrderAdminView> GetAdminViewAsync(int id, CancellationToken token = default)
     {
         if (!EnforcementOrderData.EnforcementOrders.AsQueryable().Any(e => e.Id == id))
             return Task.FromResult<EnforcementOrderAdminView>(null);
@@ -36,8 +36,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
 
     public Task<AttachmentView> GetAttachmentAsync(Guid id) =>
         AttachmentData.Attachments.Exists(a => a.Id == id && !a.Deleted)
-            ? Task.FromResult(new AttachmentView(
-                AttachmentData.Attachments.Single(a => a.Id == id)!))
+            ? Task.FromResult(new AttachmentView(AttachmentData.Attachments.Single(a => a.Id == id)))
             : Task.FromResult<AttachmentView>(null);
 
     public Task<PaginatedResult<EnforcementOrderSummaryView>> ListAsync(EnforcementOrderSpec spec,
@@ -81,7 +80,7 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
     }
 
     public Task<PaginatedResult<EnforcementOrderAdminSummaryView>> ListAdminAsync(
-        EnforcementOrderAdminSpec spec, PaginationSpec paging)
+        EnforcementOrderAdminSpec spec, PaginationSpec paging, CancellationToken token = default)
     {
         Guard.NotNull(spec);
         Guard.NotNull(paging);
@@ -105,7 +104,8 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
             EnforcementOrderData.EnforcementOrders
                 .Exists(e => e.Id == id && (e.GetIsPublic || !onlyPublic)));
 
-    public Task<bool> OrderNumberExistsAsync(string orderNumber, int? ignoreId = null) =>
+    public Task<bool> OrderNumberExistsAsync(string orderNumber, int? ignoreId = null,
+        CancellationToken token = default) =>
         Task.FromResult(
             EnforcementOrderData.EnforcementOrders
                 .Exists(e =>
@@ -164,12 +164,12 @@ public sealed class LocalEnforcementOrderRepository(IAttachmentStore attachmentS
         return id;
     }
 
-    public Task UpdateAsync(EnforcementOrderUpdate resource)
+    public Task UpdateAsync(int id, EnforcementOrderUpdate resource, CancellationToken token = default)
     {
         Guard.NotNull(resource);
 
-        var item = EnforcementOrderData.EnforcementOrders.SingleOrDefault(e => e.Id == resource.Id)
-                   ?? throw new ArgumentException($"ID ({resource.Id}) not found.", nameof(resource));
+        var item = EnforcementOrderData.EnforcementOrders.SingleOrDefault(e => e.Id == id)
+                   ?? throw new ArgumentException($"ID ({id}) not found.", nameof(resource));
 
         if (item.Deleted)
             throw new ArgumentException("A deleted Enforcement Order cannot be modified.", nameof(resource));

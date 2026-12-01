@@ -20,5 +20,5 @@ public static class DateUtils
     public static DateTime MostRecentMonday() => GetNextWeekday(DateTime.Today.AddDays(-6), DayOfWeek.Monday);
 
     public static DateOnly NextMonday() =>
-        DateOnly.FromDateTime(GetNextWeekday(DateTime.Today.AddDays(1), DayOfWeek.Monday));
+        GetNextWeekday(DateTime.Today.AddDays(1), DayOfWeek.Monday).ToDateOnly();
 }

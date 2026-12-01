@@ -9,7 +9,7 @@ namespace Enfo.Domain.EnforcementOrders.Repositories;
 public interface IEnforcementOrderRepository : IDisposable
 {
     Task<EnforcementOrderDetailedView> GetAsync(int id);
-    Task<EnforcementOrderAdminView> GetAdminViewAsync(int id);
+    Task<EnforcementOrderAdminView> GetAdminViewAsync(int id, CancellationToken token = default);
     Task<AttachmentView> GetAttachmentAsync(Guid id);
 
     Task<PaginatedResult<EnforcementOrderSummaryView>> ListAsync(EnforcementOrderSpec spec, PaginationSpec paging,
@@ -19,16 +19,16 @@ public interface IEnforcementOrderRepository : IDisposable
         PaginationSpec paging);
 
     Task<PaginatedResult<EnforcementOrderAdminSummaryView>> ListAdminAsync(EnforcementOrderAdminSpec spec,
-        PaginationSpec paging);
+        PaginationSpec paging, CancellationToken token = default);
 
     Task<bool> ExistsAsync(int id, bool onlyPublic = true);
-    Task<bool> OrderNumberExistsAsync(string orderNumber, int? ignoreId = null);
+    Task<bool> OrderNumberExistsAsync(string orderNumber, int? ignoreId = null, CancellationToken token = default);
     Task<IReadOnlyList<EnforcementOrderDetailedView>> ListCurrentProposedEnforcementOrdersAsync();
     Task<IReadOnlyList<EnforcementOrderDetailedView>> ListRecentlyExecutedEnforcementOrdersAsync();
     Task<IReadOnlyList<EnforcementOrderAdminSummaryView>> ListDraftEnforcementOrdersAsync();
     Task<IReadOnlyList<EnforcementOrderAdminSummaryView>> ListPendingEnforcementOrdersAsync();
     Task<int> CreateAsync(EnforcementOrderCreate resource);
-    Task UpdateAsync(EnforcementOrderUpdate resource);
+    Task UpdateAsync(int id, EnforcementOrderUpdate resource, CancellationToken token = default);
     Task AddAttachmentAsync(int orderId, IFormFile file);
     Task DeleteAttachmentAsync(int orderId, Guid attachmentId);
     Task DeleteAsync(int id);

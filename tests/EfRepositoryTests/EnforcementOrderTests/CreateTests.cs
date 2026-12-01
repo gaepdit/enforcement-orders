@@ -1,6 +1,7 @@
 ﻿using EfRepositoryTests.Helpers;
 using Enfo.Domain.EnforcementOrders.Entities;
 using Enfo.Domain.EnforcementOrders.Resources;
+using Enfo.Domain.Utils;
 using Microsoft.AspNetCore.Http;
 
 namespace EfRepositoryTests.EnforcementOrderTests;
@@ -21,8 +22,8 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-4",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
-            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
         };
 
@@ -55,8 +56,8 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-2",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
-            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
         };
 
@@ -84,8 +85,8 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "ATT-1",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
-            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
             Attachment = new FormFile(Stream.Null, 0, 1, "test1", "test1.pdf"),
         };

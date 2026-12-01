@@ -1,5 +1,6 @@
 ﻿@page
 @using Enfo.AppServices.AuthenticationServices
+@using Enfo.Domain.Utils
 @using Enfo.WebApp.Pages.Shared
 @using Enfo.WebApp.Platform.Settings
 @model LoginModel
@@ -78,7 +79,7 @@
 
                     @if (Model.EntraIdPhaseOut.Enabled)
                     {
-                        var cssClass = DateOnly.FromDateTime(DateTime.Today) > Model.EntraIdPhaseOut.EndDate.AddDays(-30) ? "callout-danger" : "callout-warning";
+                        var cssClass = DateTime.Today.ToDateOnly() > Model.EntraIdPhaseOut.EndDate.AddDays(-30) ? "callout-danger" : "callout-warning";
                         <div class="callout @cssClass">
                             The SOG work account login is being phased out for EPD-IT applications and will be
                             completely removed by @Model.EntraIdPhaseOut.EndDate.ToLongDateString(). Information

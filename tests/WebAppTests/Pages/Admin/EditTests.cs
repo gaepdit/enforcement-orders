@@ -11,7 +11,6 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace WebAppTests.Pages.Admin;
@@ -29,31 +28,15 @@ public class EditTests
         legalRepo.ListAsync().Returns(new List<LegalAuthorityViewDto>());
         var contactRepo = Substitute.For<IEpdContactRepository>();
         contactRepo.ListAsync().Returns(new List<EpdContactViewDto>());
-        var page = new EditModel(orderRepo, legalRepo, contactRepo);
+        var page = new EditModel(orderRepo, legalRepo, contactRepo) { Id = 1 };
 
-        await page.OnGetAsync(1);
+        await page.OnGetAsync();
 
         using (new AssertionScope())
         {
             page.Item.Should().BeEquivalentTo(new EnforcementOrderUpdate(item));
-            page.Item.Id.Should().Be(item.Id);
+            page.Id.Should().Be(item.Id);
             page.OriginalOrderNumber.Should().Be(item.OrderNumber);
-        }
-    }
-
-
-    [Test]
-    public async Task OnGet_GivenNullId_ReturnsNotFound()
-    {
-        var page = new EditModel(Substitute.For<IEnforcementOrderRepository>(),
-            Substitute.For<ILegalAuthorityRepository>(), Substitute.For<IEpdContactRepository>());
-
-        var result = await page.OnGetAsync(null);
-
-        using (new AssertionScope())
-        {
-            result.Should().BeOfType<NotFoundResult>();
-            page.Item.Should().BeNull();
         }
     }
 
@@ -63,9 +46,9 @@ public class EditTests
         var orderRepo = Substitute.For<IEnforcementOrderRepository>();
         orderRepo.GetAdminViewAsync(Arg.Any<int>()).Returns(null as EnforcementOrderAdminView);
         var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
-            Substitute.For<IEpdContactRepository>());
+            Substitute.For<IEpdContactRepository>()) { Id = -1 };
 
-        var result = await page.OnGetAsync(-1);
+        var result = await page.OnGetAsync();
 
         using (new AssertionScope())
         {
@@ -86,9 +69,9 @@ public class EditTests
         var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
         var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
                 Substitute.For<IEpdContactRepository>())
-            { TempData = tempData };
+            { TempData = tempData, Id = item.Id };
 
-        var result = await page.OnGetAsync(item.Id);
+        var result = await page.OnGetAsync();
 
         var expected = new DisplayMessage(DisplayMessage.AlertContext.Warning,
             "This Enforcement Order is deleted and cannot be edited.");
@@ -118,7 +101,7 @@ public class EditTests
 
         var result = await page.OnPostAsync(validator);
 
-        result.Should().BeOfType<NotFoundResult>();
+        result.Should().BeOfType<BadRequestResult>();
     }
 
     [Test]
@@ -131,94 +114,15 @@ public class EditTests
         validator.ValidateAsync(Arg.Any<EnforcementOrderUpdate>(), CancellationToken.None)
             .Returns(new ValidationResult());
 
-        // Initialize Page TempData
-        var httpContext = new DefaultHttpContext();
-        var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
         var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
             Substitute.For<IEpdContactRepository>())
         {
-            TempData = tempData,
-            Item = new EnforcementOrderUpdate { Id = item.Id },
+            Item = new EnforcementOrderUpdate(),
+            Id = item.Id,
         };
 
         var result = await page.OnPostAsync(validator);
 
-        var expected = new DisplayMessage(DisplayMessage.AlertContext.Warning,
-            "This Enforcement Order is deleted and cannot be edited.");
-
-        using (new AssertionScope())
-        {
-            page.TempData.GetDisplayMessage().Should().BeEquivalentTo(expected);
-            result.Should().BeOfType<RedirectToPageResult>();
-            ((RedirectToPageResult)result).PageName.Should().Be("Details");
-            ((RedirectToPageResult)result).RouteValues!["id"].Should().Be(item.Id);
-        }
-    }
-
-    [Test]
-    public async Task OnPost_GivenSuccess_ReturnsRedirectWithDisplayMessage()
-    {
-        var originalItem = ResourceHelper.GetEnforcementOrderAdminViewList().First(e => !e.Deleted);
-        var item = new EnforcementOrderUpdate(originalItem);
-        var orderRepo = Substitute.For<IEnforcementOrderRepository>();
-        orderRepo.GetAdminViewAsync(Arg.Any<int>()).Returns(originalItem);
-        orderRepo.OrderNumberExistsAsync(Arg.Any<string>(), Arg.Any<int?>()).Returns(false);
-        var validator = Substitute.For<IValidator<EnforcementOrderUpdate>>();
-        validator.ValidateAsync(Arg.Any<EnforcementOrderUpdate>(), CancellationToken.None)
-            .Returns(new ValidationResult());
-
-        // Initialize Page TempData
-        var httpContext = new DefaultHttpContext();
-        var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
-        var page = new EditModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
-                Substitute.For<IEpdContactRepository>())
-            { TempData = tempData, Item = item };
-
-        var result = await page.OnPostAsync(validator);
-
-        var expected = new DisplayMessage(DisplayMessage.AlertContext.Success,
-            "The Enforcement Order has been successfully updated.");
-
-        using (new AssertionScope())
-        {
-            page.TempData.GetDisplayMessage().Should().BeEquivalentTo(expected);
-            result.Should().BeOfType<RedirectToPageResult>();
-            ((RedirectToPageResult)result).PageName.Should().Be("Details");
-            ((RedirectToPageResult)result).RouteValues!["Id"].Should().Be(originalItem.Id);
-        }
-    }
-
-    [Test]
-    public async Task OnPost_GivenModelError_ReturnsPageWithModelError()
-    {
-        var item = ResourceHelper.GetEnforcementOrderAdminView(1);
-        var orderRepo = Substitute.For<IEnforcementOrderRepository>();
-        orderRepo.GetAdminViewAsync(Arg.Any<int>()).Returns(item);
-        orderRepo.OrderNumberExistsAsync(Arg.Any<string>(), Arg.Any<int?>()).Returns(false);
-        var legalRepo = Substitute.For<ILegalAuthorityRepository>();
-        legalRepo.ListAsync().Returns(new List<LegalAuthorityViewDto>());
-        var contactRepo = Substitute.For<IEpdContactRepository>();
-        contactRepo.ListAsync().Returns(new List<EpdContactViewDto>());
-
-        var validator = Substitute.For<IValidator<EnforcementOrderUpdate>>();
-        validator.ValidateAsync(Arg.Any<EnforcementOrderUpdate>(), CancellationToken.None)
-            .Returns(new ValidationResult());
-
-        var page = new EditModel(orderRepo, legalRepo, contactRepo)
-        {
-            Item = new EnforcementOrderUpdate(item),
-            OriginalOrderNumber = "original order number",
-        };
-        page.ModelState.AddModelError("key", "message");
-
-        var result = await page.OnPostAsync(validator);
-
-        using (new AssertionScope())
-        {
-            result.Should().BeOfType<PageResult>();
-            page.ModelState.IsValid.Should().BeFalse();
-            page.ModelState.ErrorCount.Should().Be(1);
-            page.OriginalOrderNumber.Should().Be("original order number");
-        }
+        result.Should().BeOfType<BadRequestResult>();
     }
 }

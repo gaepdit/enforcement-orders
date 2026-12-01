@@ -53,7 +53,6 @@ $(document).ready(function () {
     });
 
     // Functions
-
     function showItem(item) {
         return $(item).slideDown(400);
     }

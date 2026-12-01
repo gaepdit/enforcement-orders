@@ -1,6 +1,7 @@
 using Enfo.Domain.Attachments;
 using Enfo.Domain.EnforcementOrders.Entities;
 using Enfo.Domain.EnforcementOrders.Resources;
+using Enfo.Domain.Utils;
 using Enfo.LocalRepository.Repositories;
 using Microsoft.AspNetCore.Http;
 
@@ -22,8 +23,8 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-1",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
-            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
         };
 
@@ -58,8 +59,8 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-2",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
-            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
         };
 
@@ -86,8 +87,8 @@ public class CreateTests
             Progress = PublicationProgress.Draft,
             OrderNumber = "ATT-1",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
-            ProposedOrderPostedDate = DateOnly.FromDateTime(DateTime.Today),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
             CommentContactId = EpdContactData.EpdContacts[0].Id,
             Attachment = new FormFile(Stream.Null, 0, 2, "test2", "test2.pdf"),
         };

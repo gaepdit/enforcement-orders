@@ -1,6 +1,7 @@
 ﻿using EfRepositoryTests.Helpers;
 using Enfo.Domain.EnforcementOrders.Entities;
 using Enfo.Domain.EnforcementOrders.Resources;
+using Enfo.Domain.Utils;
 
 namespace EfRepositoryTests.EnforcementOrderTests;
 
@@ -8,11 +9,10 @@ public class UpdateTests
 {
     private static EnforcementOrderUpdate NewSampleUpdate(EnforcementOrder order) => new()
     {
-        Id = order.Id,
         Cause = order.Cause,
         County = order.County,
         Requirements = order.Requirements,
-        ExecutedDate = order.ExecutedDate,
+        ExecutedDate = order.ExecutedDate.ToDateOnly(),
         FacilityName = order.FacilityName,
         HearingDate = order.HearingDate,
         HearingLocation = order.HearingLocation,
@@ -26,10 +26,10 @@ public class UpdateTests
         IsExecutedOrder = order.IsExecutedOrder,
         IsHearingScheduled = order.IsHearingScheduled,
         LegalAuthorityId = order.LegalAuthorityId,
-        CommentPeriodClosesDate = order.CommentPeriodClosesDate,
-        ExecutedOrderPostedDate = order.ExecutedOrderPostedDate,
-        ProposedOrderPostedDate = order.ProposedOrderPostedDate,
-        HearingCommentPeriodClosesDate = order.HearingCommentPeriodClosesDate,
+        CommentPeriodClosesDate = order.CommentPeriodClosesDate.ToDateOnly(),
+        ExecutedOrderPostedDate = order.ExecutedOrderPostedDate.ToDateOnly(),
+        ProposedOrderPostedDate = order.ProposedOrderPostedDate.ToDateOnly(),
+        HearingCommentPeriodClosesDate = order.HearingCommentPeriodClosesDate.ToDateOnly(),
     };
 
     [Test]
@@ -44,7 +44,7 @@ public class UpdateTests
         await using var repositoryHelper = await RepositoryHelper.CreateRepositoryHelperAsync();
         using var repository = repositoryHelper.GetEnforcementOrderRepository();
 
-        await repository.UpdateAsync(itemUpdate);
+        await repository.UpdateAsync(itemId, itemUpdate);
         repositoryHelper.ClearChangeTracker();
 
         (await repository.GetAsync(itemId)).Cause.Should().Be("abc");
@@ -60,7 +60,7 @@ public class UpdateTests
         {
             await using var repositoryHelper = await RepositoryHelper.CreateRepositoryHelperAsync();
             using var repository = repositoryHelper.GetEnforcementOrderRepository();
-            await repository.UpdateAsync(itemUpdate);
+            await repository.UpdateAsync(existingOrder.Id, itemUpdate);
         };
 
         (await action.Should().ThrowAsync<ArgumentException>())
@@ -80,7 +80,7 @@ public class UpdateTests
         {
             await using var repositoryHelper = await RepositoryHelper.CreateRepositoryHelperAsync();
             using var repository = repositoryHelper.GetEnforcementOrderRepository();
-            await repository.UpdateAsync(itemUpdate);
+            await repository.UpdateAsync(existingOrder.Id, itemUpdate);
         };
 
         await action.Should().ThrowAsync<ArgumentException>();

@@ -1,6 +1,5 @@
 ﻿using Enfo.Domain.DataAttributes;
 using Enfo.Domain.Utils;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Enfo.Domain.EnforcementOrders.Resources;
 
@@ -10,11 +9,10 @@ public class EnforcementOrderUpdate
 
     public EnforcementOrderUpdate(EnforcementOrderAdminView item)
     {
-        Id = item.Id;
         Cause = item.Cause;
         County = item.County;
         Requirements = item.Requirements;
-        ExecutedDate = item.ExecutedDate;
+        ExecutedDate = item.ExecutedDate.ToDateOnly();
         FacilityName = item.FacilityName;
         HearingDate = item.HearingDate;
         HearingLocation = item.HearingLocation;
@@ -29,16 +27,13 @@ public class EnforcementOrderUpdate
         IsExecutedOrder = item.IsExecutedOrder;
         IsHearingScheduled = item.IsHearingScheduled;
         LegalAuthorityId = item.LegalAuthority.Id;
-        CommentPeriodClosesDate = item.CommentPeriodClosesDate;
-        ExecutedOrderPostedDate = item.ExecutedOrderPostedDate;
-        ProposedOrderPostedDate = item.ProposedOrderPostedDate;
-        HearingCommentPeriodClosesDate = item.HearingCommentPeriodClosesDate;
+        CommentPeriodClosesDate = item.CommentPeriodClosesDate.ToDateOnly();
+        ExecutedOrderPostedDate = item.ExecutedOrderPostedDate.ToDateOnly();
+        ProposedOrderPostedDate = item.ProposedOrderPostedDate.ToDateOnly();
+        HearingCommentPeriodClosesDate = item.HearingCommentPeriodClosesDate.ToDateOnly();
     }
 
     // Common data elements
-
-    [HiddenInput]
-    public int Id { get; init; }
 
     [DisplayName("Facility")]
     [Required(ErrorMessage = "Facility Name is required.")]
@@ -81,7 +76,7 @@ public class EnforcementOrderUpdate
     [DisplayName("Date Comment Period Closes")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? CommentPeriodClosesDate { get; init; }
+    public DateOnly? CommentPeriodClosesDate { get; init; }
 
     [DisplayName("Send Comments To")]
     public int? CommentContactId { get; init; }
@@ -91,7 +86,7 @@ public class EnforcementOrderUpdate
     [DisplayName("Publication Date For Proposed Order")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? ProposedOrderPostedDate { get; init; }
+    public DateOnly? ProposedOrderPostedDate { get; init; }
 
     // Executed orders
 
@@ -101,12 +96,12 @@ public class EnforcementOrderUpdate
     [DisplayName("Date Executed")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? ExecutedDate { get; init; }
+    public DateOnly? ExecutedDate { get; init; }
 
     [DisplayName("Publication Date For Executed Order")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? ExecutedOrderPostedDate { get; init; }
+    public DateOnly? ExecutedOrderPostedDate { get; init; }
 
     // Hearing info
 
@@ -125,7 +120,7 @@ public class EnforcementOrderUpdate
     [DisplayName("Date Hearing Comment Period Closes")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? HearingCommentPeriodClosesDate { get; init; }
+    public DateOnly? HearingCommentPeriodClosesDate { get; init; }
 
     [DisplayName("Hearing Information Contact")]
     public int? HearingContactId { get; init; }

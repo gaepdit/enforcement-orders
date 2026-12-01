@@ -20,17 +20,18 @@ public class SearchModel(IEnforcementOrderRepository repository, ILegalAuthority
     public SelectList LegalAuthoritiesSelectList { get; private set; } = null!;
     public bool ShowResults { get; private set; }
 
-    public async Task OnGetAsync() => await GetLegalAuthoritiesSelectListAsync();
+    public async Task OnGetAsync(CancellationToken token = default) => await GetLegalAuthoritiesSelectListAsync(token);
 
-    public async Task OnGetSearchAsync(EnforcementOrderAdminSpec spec, [FromQuery] int p = 1)
+    public async Task OnGetSearchAsync(EnforcementOrderAdminSpec spec,
+        [FromQuery] int p = 1, CancellationToken token = default)
     {
         Spec = spec.TrimAll();
-        SearchResults = await repository.ListAdminAsync(spec, new PaginationSpec(p, GlobalConstants.PageSize));
-        await GetLegalAuthoritiesSelectListAsync();
+        SearchResults = await repository.ListAdminAsync(spec, new PaginationSpec(p, GlobalConstants.PageSize), token);
+        await GetLegalAuthoritiesSelectListAsync(token);
         ShowResults = true;
     }
 
-    private async Task<SelectList> GetLegalAuthoritiesSelectListAsync() =>
-        LegalAuthoritiesSelectList = new SelectList(await legalAuthority.ListAsync(),
+    private async Task<SelectList> GetLegalAuthoritiesSelectListAsync(CancellationToken token) =>
+        LegalAuthoritiesSelectList = new SelectList(await legalAuthority.ListAsync(token: token),
             nameof(LegalAuthorityViewDto.Id), nameof(LegalAuthorityViewDto.AuthorityName));
 }
