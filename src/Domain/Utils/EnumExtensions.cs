@@ -2,6 +2,8 @@
 
 namespace Enfo.Domain.Utils;
 
+#nullable enable
+
 /// <summary>
 /// Enumeration type extension methods.
 /// </summary>
