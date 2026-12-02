@@ -7,7 +7,6 @@ using Enfo.EfRepository.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
-using TestSupport.EfHelpers;
 
 namespace EfRepositoryTests.Helpers;
 
@@ -28,9 +27,13 @@ public sealed class RepositoryHelper : IDisposable, IAsyncDisposable
     private static RepositoryHelper GetRepositoryHelper()
     {
         var helper = new RepositoryHelper();
-        helper.Options = SqliteInMemory.CreateOptions<EnfoDbContext>(builder => builder
-            .UseAsyncSeeding((context, _, token) => SeedDataHelper.SeedAllDataAsync(context, token))
-            .LogTo(Console.WriteLine, events: [RelationalEventId.CommandExecuted]));
+        var optionsBuilder = new DbContextOptionsBuilder<EnfoDbContext>();
+        optionsBuilder
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseAsyncSeeding((context, _, token) => context.SeedAllDataAsync(token))
+            .LogTo(Console.WriteLine, events: [RelationalEventId.CommandExecuted])
+            .EnableDetailedErrors().EnableSensitiveDataLogging();
+        helper.Options = optionsBuilder.Options;
         helper.Context = new EnfoDbContext(helper.Options, null);
         return helper;
     }
@@ -38,24 +41,13 @@ public sealed class RepositoryHelper : IDisposable, IAsyncDisposable
     public void ClearChangeTracker() => Context.ChangeTracker.Clear();
 
 
-    public ILegalAuthorityRepository GetLegalAuthorityRepository()
-    {
-        Context = new EnfoDbContext(Options, null);
-        return new LegalAuthorityRepository(Context);
-    }
+    public ILegalAuthorityRepository GetLegalAuthorityRepository() => new LegalAuthorityRepository(Context);
 
-    public IEpdContactRepository GetEpdContactRepository()
-    {
-        Context = new EnfoDbContext(Options, null);
-        return new EpdContactRepository(Context);
-    }
+    public IEpdContactRepository GetEpdContactRepository() => new EpdContactRepository(Context);
 
-    public IEnforcementOrderRepository GetEnforcementOrderRepository()
-    {
-        Context = new EnfoDbContext(Options, null);
-        return new EnforcementOrderRepository(Context, Substitute.For<IAttachmentStore>(),
+    public IEnforcementOrderRepository GetEnforcementOrderRepository() =>
+        new EnforcementOrderRepository(Context, Substitute.For<IAttachmentStore>(),
             Substitute.For<ILogger<EnforcementOrderRepository>>());
-    }
 
     public void Dispose() => Context?.Dispose();
 
