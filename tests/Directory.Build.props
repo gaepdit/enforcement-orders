@@ -4,6 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
+        <Nullable>enable</Nullable>
 
         <!-- Enable the NUnit runner. This is required for using the new Microsoft Testing Platform. -->
         <EnableNUnitRunner>true</EnableNUnitRunner>
