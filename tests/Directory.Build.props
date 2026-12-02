@@ -1,9 +1,10 @@
 <Project>
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
+        <Nullable>enable</Nullable>
 
         <!-- Enable the NUnit runner. This is required for using the new Microsoft Testing Platform. -->
         <EnableNUnitRunner>true</EnableNUnitRunner>
@@ -13,11 +14,6 @@
     <PropertyGroup>
         <UseArtifactsOutput>true</UseArtifactsOutput>
         <ArtifactsPath>$(MSBuildThisFileDirectory)..\_artifacts</ArtifactsPath>
-    </PropertyGroup>
-
-    <PropertyGroup>
-        <!-- https://aka.ms/vs-build-acceleration -->
-        <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
     </PropertyGroup>
 
     <ItemGroup>

@@ -90,7 +90,7 @@ public class IndexTests
             result.Should().BeOfType<RedirectToPageResult>();
             ((RedirectToPageResult)result).PageName.Should().Be("Details");
             ((RedirectToPageResult)result).RouteValues.Should().Contain(
-                new KeyValuePair<string, object>("Id", list[0].Id));
+                new KeyValuePair<string, object?>("Id", list[0].Id));
         }
     }
 
@@ -113,7 +113,7 @@ public class IndexTests
             ((RedirectToPageResult)result).PageName.Should().Be("/Admin/Search");
             ((RedirectToPageResult)result).PageHandler.Should().Be("search");
             ((RedirectToPageResult)result).RouteValues.Should().Contain(
-                new KeyValuePair<string, object>("OrderNumber", "abc"));
+                new KeyValuePair<string, object?>("OrderNumber", "abc"));
         }
     }
 

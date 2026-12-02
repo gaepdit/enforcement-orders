@@ -7,15 +7,19 @@ using Enfo.EfRepository.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
-using TestSupport.EfHelpers;
 
 namespace EfRepositoryTests.Helpers;
 
 public sealed class RepositoryHelper : IDisposable, IAsyncDisposable
 {
-    private DbContextOptions<EnfoDbContext> Options { get; set; }
-    public EnfoDbContext Context { get; private set; }
-    private RepositoryHelper() { }
+    private DbContextOptions<EnfoDbContext> Options { get; }
+    public EnfoDbContext Context { get; }
+
+    private RepositoryHelper(DbContextOptions<EnfoDbContext> options)
+    {
+        Options = options;
+        Context = new EnfoDbContext(Options, null);
+    }
 
     public static async Task<RepositoryHelper> CreateRepositoryHelperAsync()
     {
@@ -27,40 +31,27 @@ public sealed class RepositoryHelper : IDisposable, IAsyncDisposable
 
     private static RepositoryHelper GetRepositoryHelper()
     {
-        var helper = new RepositoryHelper();
-        helper.Options = SqliteInMemory.CreateOptions<EnfoDbContext>(builder => builder
-            .UseAsyncSeeding((context, _, token) => SeedDataHelper.SeedAllDataAsync(context, token))
-            .LogTo(Console.WriteLine, events: [RelationalEventId.CommandExecuted]));
-        helper.Context = new EnfoDbContext(helper.Options, null);
-        return helper;
+        var optionsBuilder = new DbContextOptionsBuilder<EnfoDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseAsyncSeeding((context, _, token) => context.SeedAllDataAsync(token))
+            .LogTo(Console.WriteLine, events: [RelationalEventId.CommandExecuted])
+            .EnableDetailedErrors().EnableSensitiveDataLogging();
+
+        return new RepositoryHelper(optionsBuilder.Options);
     }
 
     public void ClearChangeTracker() => Context.ChangeTracker.Clear();
 
 
-    public ILegalAuthorityRepository GetLegalAuthorityRepository()
-    {
-        Context = new EnfoDbContext(Options, null);
-        return new LegalAuthorityRepository(Context);
-    }
+    public ILegalAuthorityRepository GetLegalAuthorityRepository() => new LegalAuthorityRepository(Context);
 
-    public IEpdContactRepository GetEpdContactRepository()
-    {
-        Context = new EnfoDbContext(Options, null);
-        return new EpdContactRepository(Context);
-    }
+    public IEpdContactRepository GetEpdContactRepository() => new EpdContactRepository(Context);
 
-    public IEnforcementOrderRepository GetEnforcementOrderRepository()
-    {
-        Context = new EnfoDbContext(Options, null);
-        return new EnforcementOrderRepository(Context, Substitute.For<IAttachmentStore>(),
+    public IEnforcementOrderRepository GetEnforcementOrderRepository() =>
+        new EnforcementOrderRepository(Context, Substitute.For<IAttachmentStore>(),
             Substitute.For<ILogger<EnforcementOrderRepository>>());
-    }
 
-    public void Dispose() => Context?.Dispose();
+    public void Dispose() => Context.Dispose();
 
-    public async ValueTask DisposeAsync()
-    {
-        if (Context != null) await Context.DisposeAsync();
-    }
+    public async ValueTask DisposeAsync() => await Context.DisposeAsync();
 }

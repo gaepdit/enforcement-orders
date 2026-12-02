@@ -110,7 +110,7 @@ public class UserEditTests
     public async Task OnGet_NonexistentId_ReturnsNotFound()
     {
         var userService = Substitute.For<IStaffService>();
-        userService.FindUserAsync(Arg.Any<Guid>()).Returns((StaffView)null);
+        userService.FindUserAsync(Arg.Any<Guid>()).Returns(null as StaffView);
 
         var userId = Guid.NewGuid();
         var pageModel = new EditRoles(userService) { Id = userId };

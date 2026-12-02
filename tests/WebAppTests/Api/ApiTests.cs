@@ -19,7 +19,7 @@ public class ApiTests
     {
         const string baseUrl = "https://localhost";
         var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string> { { "BaseUrl", baseUrl } })
+            .AddInMemoryCollection(new Dictionary<string, string?> { { "BaseUrl", baseUrl } })
             .Build();
 
         using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
@@ -48,7 +48,7 @@ public class ApiTests
     public async Task GetOrder_UnknownId_Returns404Object()
     {
         var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string> { { "BaseUrl", string.Empty } })
+            .AddInMemoryCollection(new Dictionary<string, string?> { { "BaseUrl", string.Empty } })
             .Build();
 
         var repo = Substitute.For<IEnforcementOrderRepository>();
@@ -70,7 +70,7 @@ public class ApiTests
     {
         const string baseUrl = "https://localhost";
         var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string> { { "BaseUrl", baseUrl } })
+            .AddInMemoryCollection(new Dictionary<string, string?> { { "BaseUrl", baseUrl } })
             .Build();
 
         var itemId = EnforcementOrderData.EnforcementOrders[0].Id;
@@ -87,9 +87,9 @@ public class ApiTests
             var result = response.Result as OkObjectResult;
 
             result.Should().NotBeNull();
-            var resultValue = (EnforcementOrderApiView)result?.Value;
+            var resultValue = result.Value as EnforcementOrderApiView;
             resultValue.Should().BeEquivalentTo(new EnforcementOrderApiView(item, baseUrl));
-            resultValue!.Link.Should().Be($"{baseUrl}/Details/{itemId}");
+            resultValue.Link.Should().Be($"{baseUrl}/Details/{itemId}");
         }
     }
 
@@ -126,7 +126,8 @@ public class ApiTests
         {
             response.Result.Should().BeOfType<ObjectResult>();
             var result = response.Result as ObjectResult;
-            result!.StatusCode.Should().Be(404);
+            result.Should().NotBeNull();
+            result.StatusCode.Should().Be(404);
         }
     }
 
@@ -146,7 +147,7 @@ public class ApiTests
             var result = response.Result as OkObjectResult;
 
             result.Should().NotBeNull();
-            result!.Value.Should().Be(item);
+            result.Value.Should().Be(item);
         }
     }
 }

@@ -10,9 +10,8 @@ internal static class EnforcementOrderData
 {
     public static List<EnforcementOrder> GetEnforcementOrdersIncludeAttachments()
     {
-        EnforcementOrders.ForEach(e =>
-            e.Attachments = AttachmentData.Attachments
-                .Where(a => a.EnforcementOrder.Id == e.Id && !a.Deleted).ToList());
+        EnforcementOrders.ForEach(e => e.Attachments = AttachmentData.Attachments
+            .Where(a => a.EnforcementOrder.Id == e.Id).ToList());
         return EnforcementOrders;
     }
 

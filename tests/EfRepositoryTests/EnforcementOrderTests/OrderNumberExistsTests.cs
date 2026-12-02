@@ -9,8 +9,11 @@ public class OrderNumberExistsTests
     {
         await using var repositoryHelper = await RepositoryHelper.CreateRepositoryHelperAsync();
         using var repository = repositoryHelper.GetEnforcementOrderRepository();
-        (await repository.OrderNumberExistsAsync(EnforcementOrderData.EnforcementOrders[0].OrderNumber))
-            .Should().BeTrue();
+        var orderNumber = EnforcementOrderData.EnforcementOrders.First(e => !e.Deleted).OrderNumber;
+
+        var result = await repository.OrderNumberExistsAsync(orderNumber);
+
+        result.Should().BeTrue();
     }
 
     [Test]
