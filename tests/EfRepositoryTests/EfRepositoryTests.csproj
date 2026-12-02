@@ -7,6 +7,5 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
-    <PackageReference Include="Microsoft.Testing.Platform" />
   </ItemGroup>
 </Project>

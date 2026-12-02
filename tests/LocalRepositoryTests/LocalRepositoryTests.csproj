@@ -2,7 +2,4 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\LocalRepository\LocalRepository.csproj"/>
     </ItemGroup>
-    <ItemGroup>
-        <PackageReference Include="Microsoft.Testing.Platform" />
-    </ItemGroup>
 </Project>
