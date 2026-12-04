@@ -105,7 +105,7 @@ public class CreateTests
 
         using (new AssertionScope())
         {
-            order.Attachments.Count.Should().Be(1);
+            order.Attachments.Should().ContainSingle();
             var attachment = order.Attachments.Single();
             attachment.FileName.Should().Be("test1.pdf");
             attachment.FileExtension.Should().Be(".pdf");

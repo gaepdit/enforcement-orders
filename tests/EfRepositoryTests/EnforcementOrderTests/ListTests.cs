@@ -347,7 +347,7 @@ public class ListTests
         using (new AssertionScope())
         {
             result.TotalCount.Should().Be(0);
-            result.Items.Count.Should().Be(0);
+            result.Items.Should().BeEmpty();
             result.PageNumber.Should().Be(1);
         }
     }

@@ -145,7 +145,7 @@ public class ListTests
         using (new AssertionScope())
         {
             result.TotalCount.Should().Be(expectedList.Count);
-            result.Items.Count.Should().Be(expectedList.Count);
+            result.Items.Should().HaveCount(expectedList.Count);
             result.Items.Should().BeEquivalentTo(expectedList);
             result.PageNumber.Should().Be(1);
         }
@@ -171,7 +171,7 @@ public class ListTests
         using (new AssertionScope())
         {
             result.TotalCount.Should().Be(expectedList.Count);
-            result.Items.Count.Should().Be(expectedList.Count);
+            result.Items.Should().HaveCount(expectedList.Count);
             result.Items.Should().BeEquivalentTo(expectedList);
             result.PageNumber.Should().Be(1);
         }
