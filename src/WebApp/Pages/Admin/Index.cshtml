@@ -1,70 +1,69 @@
 ﻿@page
-@using Enfo.Domain.Users
+@using Enfo.Domain.Identity
 @using Enfo.Domain.Utils
-@model Index
+@using Enfo.WebApp.Pages.Shared.DisplayTemplates
+@using System.Globalization
+@model IndexModel
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<partial name="_AlertPartial" for="Message" />
-
 <h1>@ViewData["Title"]</h1>
 
-<form method="get" class="usa-search usa-search-big" asp-page="Find">
-    <div role="search">
-        <h3>Quick Search</h3>
-        <input type="hidden" name="handler" value="find" />
-        <input name="find" type="search" placeholder="Order Number" class="gaepd-input-medium-large" />
-        <button type="submit">
-            <span class="usa-search-submit-text">Find</span>
-        </button>
-    </div>
-</form>
+<div class="px-3 py-2 rounded-3 bg-light-subtle border mt-3 mb-4 d-md-inline-block">
+    <form method="post" role="search" class="my-1">
+        <div class="row row-cols-sm-auto align-items-center">
+            <div class="col-12 mb-2 mb-sm-0">
+                <label for="FindId">Find by Order Number</label>
+            </div>
+            <div class="col-12">
+                <div class="input-group input-group-sm">
+                    <input id="FindId" asp-for="FindId" class="form-control" type="search" placeholder="Enter ID" aria-label="Search" />
+                    <button class="btn btn-primary" type="submit">Open</button>
+                </div>
+            </div>
+        </div>
+        <div class="mt-2 mt-sm-0"><span asp-validation-for="FindId" class="text-danger-emphasis"></span></div>
+    </form>
+</div>
 
 <section>
     <h2>Currently Published Orders</h2>
-    <p>
-        <em>
-            These Enforcement Orders are currently displayed on the
-            <a asp-page="/Index">Public&nbsp;Website</a>.
-            <br />
-            Date of Posting: @DateUtils.MostRecentMonday().ToString(DisplayFormats.LongDate)
-        </em>
+    <p><em>These Enforcement Orders are currently displayed on the <a asp-page="/Index">Public&nbsp;Website</a>.</em>
     </p>
+    <p class="lead">Date of Posting: @DateUtils.MostRecentMonday().ToString(DisplayFormats.LongDate, CultureInfo.InvariantCulture)</p>
 
-    <div class="usa-grid-full">
-        <section class="usa-width-one-half">
+    <div class="row">
+        <section class="col-lg mb-3">
             <h3>Proposed Orders</h3>
 
-            @if (Model.CurrentProposedOrders == null || Model.CurrentProposedOrders.Count == 0)
+            @if (Model.CurrentProposedOrders.Count == 0)
             {
-                <p>
-                    <strong>No Current Proposed Orders</strong>
-                </p>
+                <p class="lead text-info-emphasis">No Current Proposed Orders</p>
             }
             else
             {
-                <table class="gaepd-table-compact" aria-label="Current proposed orders">
+                <table class="table table-striped mb-0 table-collapsible" aria-label="Current proposed orders">
                     <thead>
                     <tr>
                         <th scope="col">Facility</th>
-                        <th scope="col" class="gaepd-tablecell-alignright">Date Comment Period Closes</th>
-                        <th scope="col"></th>
+                        <th scope="col">Comment Period Closes</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
                     </tr>
                     </thead>
                     <tbody>
                     @foreach (var item in Model.CurrentProposedOrders)
                     {
                         <tr>
-                            <th scope="row">
+                            <th data-label="Facility" scope="row" class="fw-normal">
                                 @item.FacilityName <br />
                                 <em>@item.County County</em>
                             </th>
-                            <td data-label="Date Comment Period Closes" class="gaepd-tablecell-alignright">
-                                @(item.CommentPeriodClosesDate?.ToString(DisplayFormats.ShortDate) ?? "not entered")
+                            <td data-label="Comment Period Closes">
+                                @Html.DisplayFor(_ => item.CommentPeriodClosesDate, DisplayTemplate.DateTimeNullableAsShort)
                             </td>
-                            <td class="gaepd-tablecell-nolabel">
-                                <a asp-page="Details" asp-route-id="@item.Id.ToString()">View</a>
+                            <td data-label="Link">
+                                <a asp-page="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info ms-1 ms-md-0">View</a>
                             </td>
                         </tr>
                     }
@@ -73,38 +72,36 @@
             }
         </section>
 
-        <section class="usa-width-one-half">
+        <section class="col-lg mb-3">
             <h3>Executed Orders</h3>
 
-            @if (Model.RecentExecutedOrders == null || Model.RecentExecutedOrders.Count == 0)
+            @if (Model.RecentExecutedOrders.Count == 0)
             {
-                <p>
-                    <strong>No Current Executed Orders</strong>
-                </p>
+                <p class="lead text-info-emphasis">No Current Executed Orders</p>
             }
             else
             {
-                <table class="gaepd-table-compact" aria-label="Current executed orders">
+                <table class="table table-striped mb-0 table-collapsible" aria-label="Current executed orders">
                     <thead>
                     <tr>
                         <th scope="col">Facility</th>
-                        <th scope="col" class="gaepd-tablecell-alignright">Date Executed</th>
-                        <th scope="col"></th>
+                        <th scope="col" class="gaepd-tablecell-alignright">Executed</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
                     </tr>
                     </thead>
                     <tbody>
                     @foreach (var item in Model.RecentExecutedOrders)
                     {
                         <tr>
-                            <th scope="row">
+                            <th data-label="Facility" scope="row" class="fw-normal">
                                 @item.FacilityName <br />
                                 <em>@item.County County</em>
                             </th>
-                            <td class="gaepd-tablecell-alignright">
-                                @(item.ExecutedDate?.ToString(DisplayFormats.ShortDate) ?? "not entered")
+                            <td data-label="Executed">
+                                @Html.DisplayFor(_ => item.ExecutedDate, DisplayTemplate.DateTimeNullableAsShort)
                             </td>
-                            <td class="gaepd-tablecell-nolabel">
-                                <a asp-page="Details" asp-route-id="@item.Id.ToString()">View</a>
+                            <td data-label="Link">
+                                <a asp-page="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info ms-1 ms-md-0">View</a>
                             </td>
                         </tr>
                     }
@@ -117,46 +114,45 @@
 
 @if (User.IsInRole(AppRole.OrderAdministrator))
 {
-    <section>
+    <section class="mt-3">
         <h2>Unpublished Orders</h2>
 
-        <div class="usa-grid-full">
-            <section class="usa-width-one-half">
+        <div class="row">
+            <section class="col-lg mb-3">
                 <h3>Pending Orders</h3>
 
                 <p>
-                    <em>These Enforcement Orders are scheduled to be published in the future. They are not <strong>yet</strong> accessible on the Public Website.</em>
+                    <em>These Enforcement Orders are scheduled to be published in the future. They are not
+                        <strong>yet</strong> accessible on the Public Website.</em>
                 </p>
 
-                @if (Model.PendingOrders == null || Model.PendingOrders.Count == 0)
+                @if (Model.PendingOrders.Count == 0)
                 {
-                    <p>
-                        <strong>No Pending Orders</strong>
-                    </p>
+                    <p class="lead text-info-emphasis">No Pending Orders</p>
                 }
                 else
                 {
-                    <table class="gaepd-table-compact" aria-label="Pending orders">
+                    <table class="table table-striped mb-0 table-collapsible" aria-label="Pending orders">
                         <thead>
                         <tr>
                             <th scope="col">Facility</th>
-                            <th scope="col" class="gaepd-tablecell-alignright">Pending Publication Date</th>
-                            <th scope="col"></th>
+                            <th scope="col">Pending Publication</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
                         <tbody>
                         @foreach (var item in Model.PendingOrders)
                         {
                             <tr>
-                                <th scope="row">
+                                <th data-label="Facility" scope="row" class="fw-normal">
                                     @item.FacilityName <br />
                                     <em>@item.County County</em>
                                 </th>
-                                <td class="gaepd-tablecell-alignright">
-                                    @(item.PendingPublicationDate?.ToString(DisplayFormats.ShortDate) ?? "error")
+                                <td data-label="Pending Publication">
+                                    @Html.DisplayFor(_ => item.PendingPublicationDate, DisplayTemplate.DateTimeNullableAsShort)
                                 </td>
-                                <td class="gaepd-tablecell-nolabel">
-                                    <a asp-page="Details" asp-route-id="@item.Id.ToString()">View</a>
+                                <td data-label="Link">
+                                    <a asp-page="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info ms-1 ms-md-0">View</a>
                                 </td>
                             </tr>
                         }
@@ -165,38 +161,36 @@
                 }
             </section>
 
-            <section class="usa-width-one-half">
+            <section class="col-lg mb-3">
                 <h3>Draft Orders</h3>
 
                 <p>
-                    <em>These Enforcement Orders have been saved as draft. They are not accessible on the Public Website.</em>
+                    <em>These Enforcement Orders have been saved as draft. They won't be accessible on the Public Website until they're published.</em>
                 </p>
 
-                @if (Model.DraftOrders == null || Model.DraftOrders.Count == 0)
+                @if (Model.DraftOrders.Count == 0)
                 {
-                    <p>
-                        <strong>No Draft Orders</strong>
-                    </p>
+                    <p class="lead text-info-emphasis">No Draft Orders</p>
                 }
                 else
                 {
-                    <table class="gaepd-table-compact" aria-label="Draft orders">
+                    <table class="table table-striped mb-0 table-collapsible" aria-label="Draft orders">
                         <thead>
                         <tr>
                             <th scope="col">Facility</th>
-                            <th scope="col"></th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
                         <tbody>
                         @foreach (var item in Model.DraftOrders)
                         {
                             <tr>
-                                <th scope="row">
+                                <th data-label="Facility" scope="row" class="fw-normal">
                                     @item.FacilityName <br />
                                     <em>@item.County County</em>
                                 </th>
-                                <td class="gaepd-tablecell-nolabel">
-                                    <a asp-page="Edit" asp-route-id="@item.Id.ToString()">Edit</a>
+                                <td data-label="Link">
+                                    <a asp-page="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary ms-1 ms-md-0">Edit</a>
                                 </td>
                             </tr>
                         }

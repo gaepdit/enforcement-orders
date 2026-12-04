@@ -1,9 +1,11 @@
-﻿using Enfo.Domain.Utils;
+﻿using System.Globalization;
+using Enfo.Domain.BaseEntities;
+using Enfo.Domain.Utils;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Enfo.Domain.EnforcementOrders.Specs;
 
-public class EnforcementOrderAdminSpec
+public record EnforcementOrderAdminSpec : ISearchDto
 {
     [DisplayName("Facility")]
     public string Facility { get; set; }
@@ -14,14 +16,16 @@ public class EnforcementOrderAdminSpec
     public int? LegalAuth { get; set; }
 
     [DisplayName("Beginning Date")]
-    [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
+    [DataType(DataType.Date)]
+    [DisplayFormat(DataFormatString = DisplayFormats.DateSearch, ApplyFormatInEditMode = true)]
     [SwaggerSchema(Format = "date")]
-    public DateTime? FromDate { get; set; }
+    public DateOnly? FromDate { get; set; }
 
     [DisplayName("Ending Date")]
-    [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
+    [DataType(DataType.Date)]
+    [DisplayFormat(DataFormatString = DisplayFormats.DateSearch, ApplyFormatInEditMode = true)]
     [SwaggerSchema(Format = "date")]
-    public DateTime? TillDate { get; set; }
+    public DateOnly? TillDate { get; set; }
 
     [DisplayName("Enforcement Order Status")]
     public ActivityState Status { get; set; } = ActivityState.All;
@@ -40,25 +44,24 @@ public class EnforcementOrderAdminSpec
 
     // Either deleted or active items are returned; not both.
     [DisplayName("Show deleted records")]
-    public bool? ShowDeleted { get; set; }
+    public bool ShowDeleted { get; set; }
 
     public OrderSorting Sort { get; set; } = OrderSorting.DateDesc;
+    public string SortByName => Sort.ToString();
 
-    public void TrimAll()
+    public EnforcementOrderAdminSpec TrimAll() => this with
     {
-        County = County?.Trim();
-        Facility = Facility?.Trim();
-        OrderNumber = OrderNumber?.Trim();
-        Text = Text?.Trim();
-    }
+        County = County?.Trim(), Facility = Facility?.Trim(), OrderNumber = OrderNumber?.Trim(), Text = Text?.Trim(),
+    };
 
     public IDictionary<string, string> AsRouteValues() => new Dictionary<string, string>
     {
+        { nameof(Sort), SortByName },
         { nameof(Facility), Facility },
         { nameof(County), County },
         { nameof(LegalAuth), LegalAuth?.ToString() },
-        { nameof(FromDate), FromDate?.ToString() },
-        { nameof(TillDate), TillDate?.ToString() },
+        { nameof(FromDate), FromDate?.ToString(DisplayFormats.RouteValue, CultureInfo.InvariantCulture) },
+        { nameof(TillDate), TillDate?.ToString(DisplayFormats.RouteValue, CultureInfo.InvariantCulture) },
         { nameof(Status), Status.ToString() },
         { nameof(Progress), Progress.ToString() },
         { nameof(OrderNumber), OrderNumber },

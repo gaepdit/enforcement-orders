@@ -1,8 +1,9 @@
 using Enfo.Domain.Attachments;
 using Enfo.Domain.BaseEntities;
+using Enfo.Domain.DataAttributes;
 using Enfo.Domain.EnforcementOrders.Resources;
-using Enfo.Domain.EpdContacts.Entities;
-using Enfo.Domain.LegalAuthorities.Entities;
+using Enfo.Domain.EpdContacts;
+using Enfo.Domain.LegalAuthorities;
 
 namespace Enfo.Domain.EnforcementOrders.Entities;
 
@@ -19,16 +20,18 @@ public class EnforcementOrder : IdentifiedEntity, IAuditable
             ? resource.CommentContactId
             : null;
         CommentPeriodClosesDate = resource.CreateAs == NewEnforcementOrderType.Proposed
-            ? resource.CommentPeriodClosesDate
+            ? resource.CommentPeriodClosesDate?.ToDateTime(TimeOnly.MinValue)
             : null;
         County = Guard.NotNullOrWhiteSpace(resource.County);
-        ExecutedDate = resource.CreateAs == NewEnforcementOrderType.Executed ? resource.ExecutedDate : null;
+        ExecutedDate = resource.CreateAs == NewEnforcementOrderType.Executed
+            ? resource.ExecutedDate?.ToDateTime(TimeOnly.MinValue)
+            : null;
         ExecutedOrderPostedDate = resource.CreateAs == NewEnforcementOrderType.Executed
-            ? resource.ExecutedOrderPostedDate
+            ? resource.ExecutedOrderPostedDate?.ToDateTime(TimeOnly.MinValue)
             : null;
         FacilityName = Guard.NotNullOrWhiteSpace(resource.FacilityName);
         HearingCommentPeriodClosesDate =
-            resource.IsHearingScheduled ? resource.HearingCommentPeriodClosesDate : null;
+            resource.IsHearingScheduled ? resource.HearingCommentPeriodClosesDate?.ToDateTime(TimeOnly.MinValue) : null;
         HearingContactId = resource.IsHearingScheduled ? resource.HearingContactId : null;
         HearingDate = resource.IsHearingScheduled ? resource.HearingDate : null;
         HearingLocation = resource.IsHearingScheduled ? resource.HearingLocation : null;
@@ -38,7 +41,7 @@ public class EnforcementOrder : IdentifiedEntity, IAuditable
         LegalAuthorityId = resource.LegalAuthorityId ?? 0;
         OrderNumber = Guard.NotNullOrWhiteSpace(resource.OrderNumber);
         ProposedOrderPostedDate = resource.CreateAs == NewEnforcementOrderType.Proposed
-            ? resource.ProposedOrderPostedDate
+            ? resource.ProposedOrderPostedDate?.ToDateTime(TimeOnly.MinValue)
             : null;
         PublicationStatus = GetEntityPublicationProgress(resource.Progress);
         Requirements = resource.Requirements;
@@ -74,6 +77,7 @@ public class EnforcementOrder : IdentifiedEntity, IAuditable
 
     [DataType(DataType.Currency)]
     [Column(TypeName = "money")]
+    [PositiveDecimal]
     public decimal? SettlementAmount { get; set; }
 
     public bool Deleted { get; set; }
@@ -159,13 +163,16 @@ public class EnforcementOrder : IdentifiedEntity, IAuditable
         resource.TrimAll();
         Cause = Guard.NotNullOrWhiteSpace(resource.Cause);
         CommentContactId = IsProposedOrder ? resource.CommentContactId : null;
-        CommentPeriodClosesDate = IsProposedOrder ? resource.CommentPeriodClosesDate : null;
+        CommentPeriodClosesDate =
+            IsProposedOrder ? resource.CommentPeriodClosesDate?.ToDateTime(TimeOnly.MinValue) : null;
         County = Guard.NotNullOrWhiteSpace(resource.County);
-        ExecutedDate = resource.IsExecutedOrder ? resource.ExecutedDate : null;
-        ExecutedOrderPostedDate = resource.IsExecutedOrder ? resource.ExecutedOrderPostedDate : null;
+        ExecutedDate = resource.IsExecutedOrder ? resource.ExecutedDate?.ToDateTime(TimeOnly.MinValue) : null;
+        ExecutedOrderPostedDate = resource.IsExecutedOrder
+            ? resource.ExecutedOrderPostedDate?.ToDateTime(TimeOnly.MinValue)
+            : null;
         FacilityName = Guard.NotNullOrWhiteSpace(resource.FacilityName);
         HearingCommentPeriodClosesDate =
-            resource.IsHearingScheduled ? resource.HearingCommentPeriodClosesDate : null;
+            resource.IsHearingScheduled ? resource.HearingCommentPeriodClosesDate?.ToDateTime(TimeOnly.MinValue) : null;
         HearingContactId = resource.IsHearingScheduled ? resource.HearingContactId : null;
         HearingDate = resource.IsHearingScheduled ? resource.HearingDate : null;
         HearingLocation = resource.IsHearingScheduled ? resource.HearingLocation : null;
@@ -174,7 +181,8 @@ public class EnforcementOrder : IdentifiedEntity, IAuditable
         IsHearingScheduled = resource.IsHearingScheduled;
         LegalAuthorityId = resource.LegalAuthorityId;
         OrderNumber = Guard.NotNullOrWhiteSpace(resource.OrderNumber);
-        ProposedOrderPostedDate = IsProposedOrder ? resource.ProposedOrderPostedDate : null;
+        ProposedOrderPostedDate =
+            IsProposedOrder ? resource.ProposedOrderPostedDate?.ToDateTime(TimeOnly.MinValue) : null;
         PublicationStatus = GetEntityPublicationProgress(resource.Progress);
         Requirements = resource.Requirements;
         SettlementAmount = resource.SettlementAmount;

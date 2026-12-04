@@ -8,10 +8,9 @@ $(document).ready(function () {
         hiddenItems.push('#public-hearing-details');
     }
 
-    let executedCheckbox=$("#Item_IsExecutedOrder");
-    if (!executedCheckbox.is(":checked")){
-        hiddenItems.push("#executed-details");
-        hiddenItems.push("#executed-published");
+    let executedCheckbox = $("#Item_IsExecutedOrder");
+    if (!executedCheckbox.is(":checked")) {
+        hiddenItems.push("#executed-details", "#executed-published");
     }
 
     let progress = $("#Item_Progress");
@@ -54,18 +53,6 @@ $(document).ready(function () {
         }
     });
 
-    // Set up date-time pickers
-    $(".date-time-picker").datetimepicker({
-        changeMonth: true,
-        changeYear: true,
-        yearRange: "1998:+0",
-        dateFormat: 'm/d/yy',
-        controlType: 'select',
-        timeFormat: 'h:mm TT',
-        stepMinute: 15,
-        oneLine: true
-    });
-
     // Functions
     function showItem(item) {
         return $(item).slideDown(400);
@@ -92,5 +79,4 @@ $(document).ready(function () {
             return $(item).attr('disabled', 'disabled');
         });
     }
-
 });
