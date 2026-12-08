@@ -10,26 +10,11 @@ using Microsoft.Extensions.Logging;
 
 namespace EfRepositoryTests.Helpers;
 
-public sealed class RepositoryHelper : IDisposable, IAsyncDisposable
+public sealed class RepositoryHelper(DbContextOptions<EnfoDbContext> options) : IDisposable, IAsyncDisposable
 {
-    private DbContextOptions<EnfoDbContext> Options { get; }
-    public EnfoDbContext Context { get; }
-
-    private RepositoryHelper(DbContextOptions<EnfoDbContext> options)
-    {
-        Options = options;
-        Context = new EnfoDbContext(Options, null);
-    }
+    public EnfoDbContext Context { get; } = new(options, null);
 
     public static async Task<RepositoryHelper> CreateRepositoryHelperAsync()
-    {
-        var helper = GetRepositoryHelper();
-        await helper.Context.Database.EnsureDeletedAsync();
-        await helper.Context.Database.EnsureCreatedAsync();
-        return helper;
-    }
-
-    private static RepositoryHelper GetRepositoryHelper()
     {
         var optionsBuilder = new DbContextOptionsBuilder<EnfoDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -37,11 +22,13 @@ public sealed class RepositoryHelper : IDisposable, IAsyncDisposable
             .LogTo(Console.WriteLine, events: [RelationalEventId.CommandExecuted])
             .EnableDetailedErrors().EnableSensitiveDataLogging();
 
-        return new RepositoryHelper(optionsBuilder.Options);
+        var helper = new RepositoryHelper(optionsBuilder.Options);
+        await helper.Context.Database.EnsureDeletedAsync();
+        await helper.Context.Database.EnsureCreatedAsync();
+        return helper;
     }
 
     public void ClearChangeTracker() => Context.ChangeTracker.Clear();
-
 
     public ILegalAuthorityRepository GetLegalAuthorityRepository() => new LegalAuthorityRepository(Context);
 
