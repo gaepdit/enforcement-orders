@@ -2,12 +2,13 @@
 @using Enfo.Domain.Identity
 @using Enfo.Domain.Utils
 @using Enfo.WebApp.Pages.Shared.DisplayTemplates
+@using Enfo.WebApp.Platform.Settings
 @using System.Globalization
 @model IndexModel
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
-<vc:notifications />
+<div id="notifications"></div>
 
 <h1>@ViewData["Title"]</h1>
 
@@ -201,4 +202,17 @@
             </section>
         </div>
     </section>
+}
+
+@section Scripts
+{
+    <script>
+        fetch('@AppSettings.OrgNotificationsApiUrl/current-as-html')
+            .then(response => response.text())
+            .then(html => {
+                const insert = document.querySelector("#notifications");
+                insert.insertAdjacentHTML('afterbegin', html);
+            })
+            .catch(error => console.error('Error:', error));
+    </script>
 }
