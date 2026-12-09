@@ -1,4 +1,4 @@
-﻿using Enfo.Domain.Users;
+﻿using Enfo.Domain.Identity;
 using Enfo.EfRepository.Contexts;
 using Enfo.LocalRepository.Identity;
 using Enfo.WebApp.Platform.Settings;
@@ -12,16 +12,16 @@ public static class IdentityStores
     {
         var identityBuilder = services.AddIdentity<ApplicationUser, IdentityRole<Guid>>();
 
-        if (AppSettings.DevSettings.BuildDatabase)
-        {
-            // Add EF identity stores.
-            identityBuilder.AddRoles<IdentityRole<Guid>>().AddEntityFrameworkStores<EnfoDbContext>();
-        }
-        else
+        if (AppSettings.DevSettings.UseDevSettings && !AppSettings.DevSettings.BuildDatabase)
         {
             // Add local UserStore and RoleStore.
             services.AddSingleton<IUserStore<ApplicationUser>, LocalUserStore>();
             services.AddSingleton<IRoleStore<IdentityRole<Guid>>, LocalRoleStore>();
+        }
+        else
+        {
+            // Add EF identity stores.
+            identityBuilder.AddRoles<IdentityRole<Guid>>().AddEntityFrameworkStores<EnfoDbContext>();
         }
     }
 }

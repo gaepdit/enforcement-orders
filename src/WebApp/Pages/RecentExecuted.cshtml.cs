@@ -3,10 +3,11 @@ using Enfo.Domain.EnforcementOrders.Resources;
 
 namespace Enfo.WebApp.Pages;
 
-public class RecentExecuted : PageModel
+public class RecentExecutedModel : PageModel
 {
-    public IReadOnlyList<EnforcementOrderDetailedView> Orders { get; private set; }
+    public IReadOnlyList<EnforcementOrderDetailedView> Orders { get; private set; } = null!;
 
-    public async Task OnGetAsync([FromServices] IEnforcementOrderRepository repository) =>
-        Orders = await repository.ListRecentlyExecutedEnforcementOrdersAsync();
+    public async Task OnGetAsync([FromServices] IEnforcementOrderRepository repository,
+        CancellationToken token = default) =>
+        Orders = await repository.ListRecentlyExecutedEnforcementOrdersAsync(token);
 }

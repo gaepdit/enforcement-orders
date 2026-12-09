@@ -1,6 +1,7 @@
 using Enfo.Domain.EnforcementOrders.Repositories;
 using Enfo.Domain.EnforcementOrders.Resources;
 using Enfo.Domain.EnforcementOrders.Resources.Validation;
+using Enfo.Domain.Utils;
 using FluentValidation.TestHelper;
 
 namespace DomainTests.ValidationTests;
@@ -21,9 +22,9 @@ public class ValidatingEnforcementOrderCreate
             Progress = PublicationProgress.Draft,
             OrderNumber = "NEW-3",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
             CommentContactId = 0,
-            ProposedOrderPostedDate = DateTime.Today,
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
         };
 
         var validator = new EnforcementOrderCreateValidator(Substitute.For<IEnforcementOrderRepository>());
@@ -52,7 +53,7 @@ public class ValidatingEnforcementOrderCreate
             CreateAs = NewEnforcementOrderType.Proposed,
             CommentPeriodClosesDate = null,
             CommentContactId = null,
-            ProposedOrderPostedDate = DateTime.Today,
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
         };
 
         var validator = new EnforcementOrderCreateValidator(Substitute.For<IEnforcementOrderRepository>());
@@ -81,9 +82,9 @@ public class ValidatingEnforcementOrderCreate
             Progress = PublicationProgress.Published,
             OrderNumber = "abc",
             CreateAs = NewEnforcementOrderType.Proposed,
-            CommentPeriodClosesDate = DateTime.Today.AddDays(1),
+            CommentPeriodClosesDate = DateTime.Today.AddDays(1).ToDateOnly(),
             CommentContactId = 0,
-            ProposedOrderPostedDate = DateTime.Today,
+            ProposedOrderPostedDate = DateTime.Today.ToDateOnly(),
         };
 
         var repoMock = Substitute.For<IEnforcementOrderRepository>();

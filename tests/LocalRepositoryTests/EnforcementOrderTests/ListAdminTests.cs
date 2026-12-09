@@ -90,7 +90,7 @@ public class ListAdminTests
         {
             result.PageNumber.Should().Be(1);
             result.TotalCount.Should().Be(0);
-            result.Items.Count.Should().Be(0);
+            result.Items.Should().BeEmpty();
         }
     }
 

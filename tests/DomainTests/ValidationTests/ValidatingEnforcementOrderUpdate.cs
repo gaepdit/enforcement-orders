@@ -1,6 +1,7 @@
 using Enfo.Domain.EnforcementOrders.Repositories;
 using Enfo.Domain.EnforcementOrders.Resources;
 using Enfo.Domain.EnforcementOrders.Resources.Validation;
+using FluentValidation;
 using FluentValidation.TestHelper;
 
 namespace DomainTests.ValidationTests;
@@ -8,6 +9,9 @@ namespace DomainTests.ValidationTests;
 [TestFixture]
 public class ValidatingEnforcementOrderUpdate
 {
+    private static ValidationContext<EnforcementOrderUpdate> GetContext(EnforcementOrderUpdate model) =>
+        new(model) { RootContextData = { ["Id"] = Guid.Empty } };
+
     [Test]
     public async Task SucceedsGivenValidUpdates()
     {
@@ -15,12 +19,12 @@ public class ValidatingEnforcementOrderUpdate
         {
             Cause = "uvw-" + Guid.NewGuid(),
             CommentContactId = 2000,
-            CommentPeriodClosesDate = new DateTime(2012, 11, 15, 0, 0, 0, DateTimeKind.Local),
+            CommentPeriodClosesDate = new DateOnly(2012, 11, 15),
             County = "Liberty",
-            ExecutedDate = new DateTime(1998, 06, 29, 0, 0, 0, DateTimeKind.Local),
-            ExecutedOrderPostedDate = new DateTime(1998, 07, 06, 0, 0, 0, DateTimeKind.Local),
+            ExecutedDate = new DateOnly(1998, 06, 29),
+            ExecutedOrderPostedDate = new DateOnly(1998, 07, 06),
             FacilityName = "uvw-" + Guid.NewGuid(),
-            HearingCommentPeriodClosesDate = new DateTime(2012, 11, 21, 0, 0, 0, DateTimeKind.Local),
+            HearingCommentPeriodClosesDate = new DateOnly(2012, 11, 21),
             HearingContactId = 2000,
             HearingDate = new DateTime(2012, 11, 15, 0, 0, 0, DateTimeKind.Local),
             HearingLocation = "uvw-" + Guid.NewGuid(),
@@ -30,14 +34,14 @@ public class ValidatingEnforcementOrderUpdate
             LegalAuthorityId = 1,
             OrderNumber = "EPD-ACQ-7936",
             Progress = PublicationProgress.Published,
-            ProposedOrderPostedDate = new DateTime(2012, 10, 16, 0, 0, 0, DateTimeKind.Local),
+            ProposedOrderPostedDate = new DateOnly(2012, 10, 16),
             Requirements = "uvw-" + Guid.NewGuid(),
             SettlementAmount = 2000,
         };
 
         var validator = new EnforcementOrderUpdateValidator(Substitute.For<IEnforcementOrderRepository>());
 
-        var result = await validator.TestValidateAsync(model);
+        var result = await validator.TestValidateAsync(GetContext(model));
 
         using (new AssertionScope())
         {
@@ -53,7 +57,7 @@ public class ValidatingEnforcementOrderUpdate
         {
             Cause = "uvw-" + Guid.NewGuid(),
             CommentContactId = 2000,
-            CommentPeriodClosesDate = new DateTime(2012, 11, 15, 0, 0, 0, DateTimeKind.Local),
+            CommentPeriodClosesDate = new DateOnly(2012, 11, 15),
             County = "Liberty",
             ExecutedDate = null,
             ExecutedOrderPostedDate = null,
@@ -62,14 +66,14 @@ public class ValidatingEnforcementOrderUpdate
             IsProposedOrder = true,
             OrderNumber = "EPD-ACQ-7936",
             Progress = PublicationProgress.Published,
-            ProposedOrderPostedDate = new DateTime(2012, 10, 16, 0, 0, 0, DateTimeKind.Local),
+            ProposedOrderPostedDate = new DateOnly(2012, 10, 16),
             Requirements = "uvw-" + Guid.NewGuid(),
             SettlementAmount = 2000,
         };
 
         var validator = new EnforcementOrderUpdateValidator(Substitute.For<IEnforcementOrderRepository>());
 
-        var result = await validator.TestValidateAsync(model);
+        var result = await validator.TestValidateAsync(GetContext(model));
 
         result.IsValid.Should().BeTrue();
     }
@@ -94,7 +98,7 @@ public class ValidatingEnforcementOrderUpdate
 
         var validator = new EnforcementOrderUpdateValidator(Substitute.For<IEnforcementOrderRepository>());
 
-        var result = await validator.TestValidateAsync(model);
+        var result = await validator.TestValidateAsync(GetContext(model));
 
         result.IsValid.Should().BeFalse();
         result.ShouldHaveValidationErrorFor(e => e.IsProposedOrder);
@@ -119,7 +123,7 @@ public class ValidatingEnforcementOrderUpdate
 
         var validator = new EnforcementOrderUpdateValidator(Substitute.For<IEnforcementOrderRepository>());
 
-        var result = await validator.TestValidateAsync(model);
+        var result = await validator.TestValidateAsync(GetContext(model));
 
         using (new AssertionScope())
         {
@@ -136,8 +140,8 @@ public class ValidatingEnforcementOrderUpdate
         {
             Cause = "uvw-" + Guid.NewGuid(),
             County = "Liberty",
-            ExecutedDate = new DateTime(1998, 06, 29, 0, 0, 0, DateTimeKind.Local),
-            ExecutedOrderPostedDate = new DateTime(1998, 07, 06, 0, 0, 0, DateTimeKind.Local),
+            ExecutedDate = new DateOnly(1998, 06, 29),
+            ExecutedOrderPostedDate = new DateOnly(1998, 07, 06),
             FacilityName = "uvw-" + Guid.NewGuid(),
             IsExecutedOrder = true,
             IsHearingScheduled = true,
@@ -149,7 +153,7 @@ public class ValidatingEnforcementOrderUpdate
 
         var validator = new EnforcementOrderUpdateValidator(Substitute.For<IEnforcementOrderRepository>());
 
-        var result = await validator.TestValidateAsync(model);
+        var result = await validator.TestValidateAsync(GetContext(model));
 
         using (new AssertionScope())
         {
