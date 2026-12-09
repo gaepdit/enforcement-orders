@@ -66,7 +66,7 @@
                         </div>
                         <div class="col-md mb-3">
                             <div class="form-floating">
-                                <select asp-for="Spec.LegalAuth" asp-items="Model.LegalAuthoritiesSelectList" class="form-select">
+                                <select asp-for="Spec.LegalAuth" asp-items="@Model.LegalAuthoritiesSelectList" class="form-select">
                                     <option value="">(any)</option>
                                 </select>
                                 <label asp-for="Spec.LegalAuth" class="form-label"></label>
@@ -82,8 +82,8 @@
                             @foreach (var state in Enum.GetValues<ActivityState>())
                             {
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" asp-for="Spec.Status"
-                                           value="@state.ToString()" id="Spec_Status_@state.ToString()">
+                                    <input class="form-check-input" type="radio" asp-for="Spec.Status" value="@state.ToString()"
+                                           id="Spec_Status_@state.ToString()">
                                     <label class="form-check-label" for="Spec_Status_@state.ToString()">
                                         @state.GetDescription()
                                     </label>
@@ -114,11 +114,11 @@
                             <legend>Dates</legend>
                             <div class="input-group">
                                 <div class="form-floating">
-                                    <input asp-for="Spec.FromDate" name="@nameof(Model.Spec.FromDate)" class="form-control" />
+                                    <input asp-for="Spec.FromDate" class="form-control" />
                                     <label asp-for="Spec.FromDate" class="form-label"></label>
                                 </div>
                                 <div class="form-floating">
-                                    <input asp-for="Spec.TillDate" name="@nameof(Model.Spec.TillDate)" class="form-control" />
+                                    <input asp-for="Spec.TillDate" class="form-control" />
                                     <label asp-for="Spec.TillDate" class="form-label"></label>
                                 </div>
                             </div>

@@ -35,13 +35,14 @@
                 <div class="row">
                     <div class="col-md mb-3">
                         <div class="form-floating">
-                            <input asp-for="Spec.Facility" class="form-control" />
+                            <input asp-for="Spec.Facility" name="@nameof(Model.Spec.Facility)" class="form-control" />
                             <label asp-for="Spec.Facility" class="form-label"></label>
                         </div>
                     </div>
                     <div class="col-md mb-3">
                         <div class="form-floating">
-                            <select asp-for="Spec.County" asp-items="@CommonSelectLists.CountiesSelectList" class="form-select">
+                            <select asp-for="Spec.County" name="@nameof(Model.Spec.County)"
+                                    asp-items="@CommonSelectLists.CountiesSelectList" class="form-select">
                                 <option value="">(any)</option>
                             </select>
                             <label asp-for="Spec.County" class="form-label"></label>
@@ -52,13 +53,14 @@
                 <div class="row">
                     <div class="col-md mb-3">
                         <div class="form-floating">
-                            <input asp-for="Spec.OrderNumber" class="form-control" />
+                            <input asp-for="Spec.OrderNumber" name="@nameof(Model.Spec.OrderNumber)" class="form-control" />
                             <label asp-for="Spec.OrderNumber" class="form-label"></label>
                         </div>
                     </div>
                     <div class="col-md mb-3">
                         <div class="form-floating">
-                            <select asp-for="Spec.LegalAuth" asp-items="Model.LegalAuthoritiesSelectList" class="form-select">
+                            <select asp-for="Spec.LegalAuth" name="@nameof(Model.Spec.LegalAuth)"
+                                    asp-items="Model.LegalAuthoritiesSelectList" class="form-select">
                                 <option value="">(any)</option>
                             </select>
                             <label asp-for="Spec.LegalAuth" class="form-label"></label>
@@ -69,7 +71,8 @@
                 <div class="row">
                     <div class="col-md mb-3">
                         <div class="form-floating">
-                            <select asp-for="Spec.Status" asp-items="@Html.GetEnumSelectList<ActivityState>()" class="form-select">
+                            <select asp-for="Spec.Status" name="@nameof(Model.Spec.Status)"
+                                    asp-items="@Html.GetEnumSelectList<ActivityState>()" class="form-select">
                             </select>
                             <label asp-for="Spec.Status" class="form-label"></label>
                         </div>
