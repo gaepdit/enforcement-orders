@@ -10,7 +10,7 @@ public class IndexTests
     [Test]
     [TestCase(null, null, null)]
     [TestCase("a", "b", "c")]
-    public async Task OnSearch_IfValidModel_ReturnPage(string name, string email, string role)
+    public async Task OnSearch_IfValidModel_ReturnPage(string? name, string? email, string? role)
     {
         var users = UserTestData.ApplicationUsers;
         var searchResults = users.Select(e => new StaffViewDto(e)).ToList();

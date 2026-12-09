@@ -10,7 +10,10 @@ public class ListReportsTests
     [Test]
     public async Task ListCurrentProposedEnforcementOrders_ReturnsCorrectly()
     {
-        var order = EnforcementOrderData.EnforcementOrders.First(e => e.GetIsPublic && e.IsProposedOrder);
+        var order = EnforcementOrderData.EnforcementOrders
+            .OrderBy(e => e.ExecutedDate ?? e.ProposedOrderPostedDate)
+            .ThenBy(e => e.FacilityName, StringComparer.Ordinal)
+            .First(e => e.GetIsPublic && e.IsProposedOrder);
         order.CommentPeriodClosesDate = DateTime.Today.AddDays(1);
 
         await using var repositoryHelper = await RepositoryHelper.CreateRepositoryHelperAsync();
