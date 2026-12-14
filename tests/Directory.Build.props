@@ -1,12 +1,10 @@
 <Project>
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
-        <Nullable>enable</Nullable>
-
-        <!-- Enable the NUnit runner. This is required for using the new Microsoft Testing Platform. -->
         <EnableNUnitRunner>true</EnableNUnitRunner>
         <OutputType>Exe</OutputType>
     </PropertyGroup>
