@@ -1,3 +1,4 @@
+using Enfo.Domain.DataAttributes;
 using Enfo.Domain.Utils;
 using Microsoft.AspNetCore.Http;
 
@@ -28,6 +29,7 @@ public class EnforcementOrderCreate
     [DataType(DataType.MultilineText)]
     public string Requirements { get; set; }
 
+    [PositiveDecimal]
     [DisplayName("Settlement Amount")]
     [DataType(DataType.Currency)]
     public decimal? SettlementAmount { get; init; }
@@ -48,7 +50,7 @@ public class EnforcementOrderCreate
     [DisplayName("Date Comment Period Closes")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? CommentPeriodClosesDate { get; init; }
+    public DateOnly? CommentPeriodClosesDate { get; init; }
 
     [DisplayName("Send Comments To")]
     public int? CommentContactId { get; init; }
@@ -56,24 +58,24 @@ public class EnforcementOrderCreate
     [DisplayName("Publication Date For Proposed Order")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? ProposedOrderPostedDate { get; init; } = DateUtils.NextMonday();
+    public DateOnly? ProposedOrderPostedDate { get; init; } = DateUtils.NextMonday();
 
     // Executed orders
 
     [DisplayName("Date Executed")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? ExecutedDate { get; init; }
+    public DateOnly? ExecutedDate { get; init; }
 
     [DisplayName("Publication Date For Executed Order")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? ExecutedOrderPostedDate { get; init; } = DateUtils.NextMonday();
+    public DateOnly? ExecutedOrderPostedDate { get; init; } = DateUtils.NextMonday();
 
     // Attachments
 
     [DisplayName("File Attachments")]
-    public IFormFile Attachment { get; init; } 
+    public IFormFile Attachment { get; init; }
 
     // Hearing info
 
@@ -83,7 +85,7 @@ public class EnforcementOrderCreate
     [DisplayName("Hearing Date/Time")]
     [DataType(DataType.DateTime)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDateTime, ApplyFormatInEditMode = true)]
-    public DateTime? HearingDate { get; init; } = DateTime.Today.AddHours(12);
+    public DateTime? HearingDate { get; init; } = DateTime.Today.AddDays(1).AddHours(12);
 
     [DisplayName("Hearing Location")]
     [DataType(DataType.MultilineText)]
@@ -92,7 +94,7 @@ public class EnforcementOrderCreate
     [DisplayName("Date Hearing Comment Period Closes")]
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = DisplayFormats.EditDate, ApplyFormatInEditMode = true)]
-    public DateTime? HearingCommentPeriodClosesDate { get; init; }
+    public DateOnly? HearingCommentPeriodClosesDate { get; init; }
 
     [DisplayName("Hearing Information Contact")]
     public int? HearingContactId { get; init; }

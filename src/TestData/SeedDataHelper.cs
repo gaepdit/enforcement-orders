@@ -1,7 +1,7 @@
-﻿using Enfo.Domain.EnforcementOrders.Entities;
-using Enfo.Domain.EpdContacts.Entities;
-using Enfo.Domain.LegalAuthorities.Entities;
-using Enfo.Domain.Users;
+using Enfo.Domain.EnforcementOrders.Entities;
+using Enfo.Domain.EpdContacts;
+using Enfo.Domain.Identity;
+using Enfo.Domain.LegalAuthorities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 

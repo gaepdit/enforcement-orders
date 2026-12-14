@@ -13,7 +13,7 @@ public class RecentExecutedTests
         var list = ResourceHelper.GetEnforcementOrderDetailedViewList();
         var repo = Substitute.For<IEnforcementOrderRepository>();
         repo.ListRecentlyExecutedEnforcementOrdersAsync().Returns(list);
-        var page = new RecentExecuted();
+        var page = new RecentExecutedModel();
 
         await page.OnGetAsync(repo);
 
@@ -25,7 +25,7 @@ public class RecentExecutedTests
     {
         var repo = Substitute.For<IEnforcementOrderRepository>();
         repo.ListRecentlyExecutedEnforcementOrdersAsync().Returns(null as IReadOnlyList<EnforcementOrderDetailedView>);
-        var page = new RecentExecuted();
+        var page = new RecentExecutedModel();
 
         await page.OnGetAsync(repo);
 

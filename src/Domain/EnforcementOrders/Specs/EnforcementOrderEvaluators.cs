@@ -1,11 +1,12 @@
-﻿using Enfo.Domain.Pagination;
+﻿using Enfo.Domain.EnforcementOrders.Entities;
+using Enfo.Domain.Pagination;
 
 namespace Enfo.Domain.EnforcementOrders.Specs;
 
 public static class EnforcementOrderEvaluators
 {
-    public static IQueryable<Entities.EnforcementOrder> ApplySpecFilter(
-        [NotNull] this IQueryable<Entities.EnforcementOrder> query, [NotNull] EnforcementOrderSpec spec) =>
+    public static IQueryable<EnforcementOrder> ApplySpecFilter(
+        [NotNull] this IQueryable<EnforcementOrder> query, [NotNull] EnforcementOrderSpec spec) =>
         query.FilterForOnlyPublic()
             .FilterByFacility(spec.Facility)
             .FilterByCounty(spec.County)
@@ -14,8 +15,8 @@ public static class EnforcementOrderEvaluators
             .FilterByActivityStatus(spec.Status)
             .FilterByOrderNumber(spec.OrderNumber);
 
-    public static IQueryable<Entities.EnforcementOrder> ApplyAdminSpecFilter(
-        [NotNull] this IQueryable<Entities.EnforcementOrder> query, [NotNull] EnforcementOrderAdminSpec spec) =>
+    public static IQueryable<EnforcementOrder> ApplyAdminSpecFilter(
+        [NotNull] this IQueryable<EnforcementOrder> query, [NotNull] EnforcementOrderAdminSpec spec) =>
         query.FilterByFacility(spec.Facility)
             .FilterByCounty(spec.County)
             .FilterByLegalAuth(spec.LegalAuth)
@@ -25,10 +26,10 @@ public static class EnforcementOrderEvaluators
             .FilterByPublicationStatus(spec.Progress)
             .FilterByOrderNumber(spec.OrderNumber)
             .FilterByText(spec.Text)
-            .FilterByIsDeleted(spec.ShowDeleted ?? false);
+            .FilterByIsDeleted(spec.ShowDeleted);
 
-    public static IOrderedQueryable<Entities.EnforcementOrder> ApplySorting(
-        [NotNull] this IQueryable<Entities.EnforcementOrder> query, OrderSorting sorting) =>
+    public static IOrderedQueryable<EnforcementOrder> ApplySorting(
+        [NotNull] this IQueryable<EnforcementOrder> query, OrderSorting sorting) =>
         sorting switch
         {
             OrderSorting.DateAsc =>
@@ -46,7 +47,7 @@ public static class EnforcementOrderEvaluators
             _ => query.OrderBy(e => 1),
         };
 
-    public static IQueryable<Entities.EnforcementOrder> ApplyPagination(
-        [NotNull] this IQueryable<Entities.EnforcementOrder> query, [NotNull] PaginationSpec paging) =>
+    public static IQueryable<EnforcementOrder> ApplyPagination(
+        [NotNull] this IQueryable<EnforcementOrder> query, [NotNull] PaginationSpec paging) =>
         query.Skip(paging.Skip).Take(paging.Take);
 }

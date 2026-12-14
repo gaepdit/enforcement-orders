@@ -15,7 +15,7 @@ public class DeleteAttachmentTests
         var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
         await repository.DeleteAttachmentAsync(attachment.EnforcementOrder.Id, attachment.Id);
 
-        AttachmentData.Attachments.Count.Should().Be(initialFileCount);
+        AttachmentData.Attachments.Should().HaveCount(initialFileCount);
 
         using (new AssertionScope())
         {

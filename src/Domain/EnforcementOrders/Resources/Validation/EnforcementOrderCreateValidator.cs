@@ -3,12 +3,17 @@ using FluentValidation;
 
 namespace Enfo.Domain.EnforcementOrders.Resources.Validation;
 
-public class EnforcementOrderCreateValidator : BaseEnforcementOrderValidator<EnforcementOrderCreate>
+public class EnforcementOrderCreateValidator : AbstractValidator<EnforcementOrderCreate>
 {
-    public EnforcementOrderCreateValidator(IEnforcementOrderRepository repository) : base(repository)
+    private readonly IEnforcementOrderRepository _repository;
+
+    public EnforcementOrderCreateValidator(IEnforcementOrderRepository repository)
     {
+        _repository = repository;
+
         RuleFor(e => e.OrderNumber)
-            .MustAsync(async (orderNumber, _) => await NotDuplicateOrderNumber(orderNumber).ConfigureAwait(false))
+            .MustAsync(async (orderNumber, token) =>
+                await NotDuplicateOrderNumber(orderNumber, token).ConfigureAwait(false))
             .WithMessage(e => $"An Order with the same number ({e.OrderNumber.Trim()}) already exists.");
 
         RuleFor(e => e.CreateAs)
@@ -60,4 +65,7 @@ public class EnforcementOrderCreateValidator : BaseEnforcementOrderValidator<Enf
                 .NotNull().WithMessage("A contact for hearings is required if a hearing is scheduled.");
         });
     }
+
+    private async Task<bool> NotDuplicateOrderNumber(string orderNumber, CancellationToken token) =>
+        !await _repository.OrderNumberExistsAsync(orderNumber?.Trim(), null, token).ConfigureAwait(false);
 }

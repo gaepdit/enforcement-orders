@@ -1,12 +1,12 @@
 ﻿using Enfo.Domain.EnforcementOrders.Repositories;
 using Enfo.Domain.EnforcementOrders.Resources;
-using Enfo.Domain.EpdContacts.Repositories;
+using Enfo.Domain.EpdContacts;
 using Enfo.Domain.EpdContacts.Resources;
-using Enfo.Domain.LegalAuthorities.Repositories;
+using Enfo.Domain.LegalAuthorities;
 using Enfo.Domain.LegalAuthorities.Resources;
 using Enfo.WebApp.Models;
 using Enfo.WebApp.Pages.Admin;
-using Enfo.WebApp.Platform.RazorHelpers;
+using Enfo.WebApp.Platform.PageModelHelpers;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
@@ -23,19 +23,19 @@ public class AddTests
     {
         Cause = "xyz-" + Guid.NewGuid(),
         CommentContactId = 2000,
-        CommentPeriodClosesDate = new DateTime(2012, 11, 15, 0, 0, 0, DateTimeKind.Local),
+        CommentPeriodClosesDate = new DateOnly(2012, 11, 15),
         County = "Liberty",
-        ExecutedDate = new DateTime(1998, 06, 29, 0, 0, 0, DateTimeKind.Local),
-        ExecutedOrderPostedDate = new DateTime(1998, 07, 06, 0, 0, 0, DateTimeKind.Local),
+        ExecutedDate = new DateOnly(1998, 06, 29),
+        ExecutedOrderPostedDate = new DateOnly(1998, 07, 06),
         FacilityName = "xyz-" + Guid.NewGuid(),
-        HearingCommentPeriodClosesDate = new DateTime(2012, 11, 21, 0, 0, 0, DateTimeKind.Local),
+        HearingCommentPeriodClosesDate = new DateOnly(2012, 11, 21),
         HearingContactId = 2000,
         HearingDate = new DateTime(2012, 11, 15, 0, 0, 0, DateTimeKind.Local),
         HearingLocation = "xyz-" + Guid.NewGuid(),
         IsHearingScheduled = true,
         LegalAuthorityId = 1,
         OrderNumber = "EPD-ACQ-7936",
-        ProposedOrderPostedDate = new DateTime(2012, 10, 16, 0, 0, 0, DateTimeKind.Local),
+        ProposedOrderPostedDate = new DateOnly(2012, 10, 16),
         Progress = PublicationProgress.Published,
         Requirements = "xyz-" + Guid.NewGuid(),
         SettlementAmount = 2000,
@@ -45,10 +45,10 @@ public class AddTests
     public async Task OnGet_ReturnsWithDefaultCreateResource()
     {
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
-        legalRepo.ListAsync().Returns(new List<LegalAuthorityView>());
+        legalRepo.ListAsync().Returns(new List<LegalAuthorityViewDto>());
         var contactRepo = Substitute.For<IEpdContactRepository>();
-        contactRepo.ListAsync().Returns(new List<EpdContactView>());
-        var page = new Add(Substitute.For<IEnforcementOrderRepository>(), legalRepo, contactRepo);
+        contactRepo.ListAsync().Returns(new List<EpdContactViewDto>());
+        var page = new AddModel(Substitute.For<IEnforcementOrderRepository>(), legalRepo, contactRepo);
 
         await page.OnGetAsync();
         page.Item.Should().BeEquivalentTo(new EnforcementOrderCreate());
@@ -69,13 +69,13 @@ public class AddTests
         validator.ValidateAsync(Arg.Any<EnforcementOrderCreate>(), CancellationToken.None)
             .Returns(new ValidationResult());
         // Construct Page
-        var page = new Add(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new AddModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
                 Substitute.For<IEpdContactRepository>())
             { TempData = tempData, Item = item };
 
         var result = await page.OnPostAsync(validator);
 
-        var expected = new DisplayMessage(Context.Success,
+        var expected = new DisplayMessage(DisplayMessage.AlertContext.Success,
             "The new Enforcement Order has been successfully added.");
 
         using (new AssertionScope())
@@ -95,19 +95,19 @@ public class AddTests
         {
             Cause = "xyz-" + Guid.NewGuid(),
             CommentContactId = 2000,
-            CommentPeriodClosesDate = new DateTime(2012, 11, 15, 0, 0, 0, DateTimeKind.Local),
+            CommentPeriodClosesDate = new DateOnly(2012, 11, 15),
             County = "Liberty",
-            ExecutedDate = new DateTime(1998, 06, 29, 0, 0, 0, DateTimeKind.Local),
-            ExecutedOrderPostedDate = new DateTime(1998, 07, 06, 0, 0, 0, DateTimeKind.Local),
+            ExecutedDate = new DateOnly(1998, 06, 29),
+            ExecutedOrderPostedDate = new DateOnly(1998, 07, 06),
             FacilityName = "xyz-" + Guid.NewGuid(),
-            HearingCommentPeriodClosesDate = new DateTime(2012, 11, 21, 0, 0, 0, DateTimeKind.Local),
+            HearingCommentPeriodClosesDate = new DateOnly(2012, 11, 21),
             HearingContactId = 2000,
             HearingDate = new DateTime(2012, 11, 15, 0, 0, 0, DateTimeKind.Local),
             HearingLocation = "xyz-" + Guid.NewGuid(),
             IsHearingScheduled = true,
             LegalAuthorityId = 1,
             OrderNumber = "EPD-ACQ-7936",
-            ProposedOrderPostedDate = new DateTime(2012, 10, 16, 0, 0, 0, DateTimeKind.Local),
+            ProposedOrderPostedDate = new DateOnly(2012, 10, 16),
             Progress = PublicationProgress.Published,
             Requirements = "xyz-" + Guid.NewGuid(),
             SettlementAmount = 2000,
@@ -125,13 +125,13 @@ public class AddTests
         validator.ValidateAsync(Arg.Any<EnforcementOrderCreate>(), CancellationToken.None)
             .Returns(new ValidationResult());
         // Construct Page
-        var page = new Add(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
+        var page = new AddModel(orderRepo, Substitute.For<ILegalAuthorityRepository>(),
                 Substitute.For<IEpdContactRepository>())
             { TempData = tempData, Item = item };
 
         var result = await page.OnPostAsync(validator);
 
-        var expected = new DisplayMessage(Context.Success,
+        var expected = new DisplayMessage(DisplayMessage.AlertContext.Success,
             "The new Enforcement Order has been successfully added.");
 
         using (new AssertionScope())
@@ -149,16 +149,16 @@ public class AddTests
         var item = GetValidEnforcementOrderCreate();
         // Mock repos
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
-        legalRepo.ListAsync().Returns(new List<LegalAuthorityView>());
+        legalRepo.ListAsync().Returns(new List<LegalAuthorityViewDto>());
         var contactRepo = Substitute.For<IEpdContactRepository>();
-        contactRepo.ListAsync().Returns(new List<EpdContactView>());
+        contactRepo.ListAsync().Returns(new List<EpdContactViewDto>());
         var orderRepo = Substitute.For<IEnforcementOrderRepository>();
         orderRepo.OrderNumberExistsAsync(Arg.Any<string>(), Arg.Any<int?>()).Returns(false);
         var validator = Substitute.For<IValidator<EnforcementOrderCreate>>();
         validator.ValidateAsync(Arg.Any<EnforcementOrderCreate>(), CancellationToken.None)
             .Returns(new ValidationResult());
         // Construct Page
-        var page = new Add(orderRepo, legalRepo, contactRepo)
+        var page = new AddModel(orderRepo, legalRepo, contactRepo)
             { Item = item };
         page.ModelState.AddModelError("key", "message");
 

@@ -1,19 +1,16 @@
 ﻿using Enfo.Domain.EnforcementOrders.Repositories;
-using Enfo.Domain.Users;
-using Enfo.WebApp.Models;
+using Enfo.Domain.Identity;
 using Enfo.WebApp.Pages.Admin;
-using Enfo.WebApp.Platform.RazorHelpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Routing;
 using System.Security.Claims;
 
 namespace WebAppTests.Pages.Admin;
 
 [TestFixture]
-public class DetailsTests
+public class DetailsModelTests
 {
     [Test]
     public async Task OnGet_ReturnsWithOrder()
@@ -22,47 +19,25 @@ public class DetailsTests
         var item = ResourceHelper.GetEnforcementOrderAdminView(itemId);
         var repo = Substitute.For<IEnforcementOrderRepository>();
         repo.GetAdminViewAsync(itemId).Returns(item);
-        var page = new Details(repo);
+        var page = new DetailsModel(repo) { Id = itemId };
 
-        await page.OnGetAsync(itemId);
+        await page.OnGetAsync();
 
         page.Item.Should().Be(item);
-    }
-
-    [Test]
-    public async Task SetDisplayMessage_ReturnsWithDisplayMessage()
-    {
-        // Not testing returned Item, but it must be populated to return Page
-        var itemId = EnforcementOrderData.EnforcementOrders[0].Id;
-        var item = ResourceHelper.GetEnforcementOrderAdminView(itemId);
-        var repo = Substitute.For<IEnforcementOrderRepository>();
-        repo.GetAdminViewAsync(itemId).Returns(item);
-
-        // Initialize Page TempData
-        var httpContext = new DefaultHttpContext();
-        var tempData = new TempDataDictionary(httpContext, Substitute.For<ITempDataProvider>());
-        var page = new Details(repo) { TempData = tempData };
-
-        page.TempData.SetDisplayMessage(Context.Info, "Info message");
-        await page.OnGetAsync(itemId);
-
-        var expected = new DisplayMessage(Context.Info, "Info message");
-        page.Message.Should().BeEquivalentTo(expected);
     }
 
     [Test]
     public async Task OnGet_MissingIdReturnsNotFound()
     {
         var repo = Substitute.For<IEnforcementOrderRepository>();
-        var page = new Details(repo);
+        var page = new DetailsModel(repo) { Id = 0 };
 
-        var result = await page.OnGetAsync(null);
+        var result = await page.OnGetAsync();
 
         using (new AssertionScope())
         {
             result.Should().BeOfType<NotFoundResult>();
             page.Item.Should().BeNull();
-            page.Message.Should().BeNull();
         }
     }
 
@@ -70,15 +45,14 @@ public class DetailsTests
     public async Task OnGet_NonexistentIdReturnsNotFound()
     {
         var repo = Substitute.For<IEnforcementOrderRepository>();
-        var page = new Details(repo);
+        var page = new DetailsModel(repo) { Id = -1 };
 
-        var result = await page.OnGetAsync(-1);
+        var result = await page.OnGetAsync();
 
         using (new AssertionScope())
         {
             result.Should().BeOfType<NotFoundObjectResult>();
             page.Item.Should().BeNull();
-            page.Message.Should().BeNull();
         }
     }
 
@@ -102,7 +76,7 @@ public class DetailsTests
         formFileMock.Length.Returns(1);
         formFileMock.FileName.Returns("test.pdf");
 
-        var page = new Details(repoMock)
+        var page = new DetailsModel(repoMock)
         {
             Id = itemId,
             Attachment = formFileMock,

@@ -22,8 +22,9 @@ public class ListReportsTests
 
         using (new AssertionScope())
         {
-            result.Count.Should().Be(EnforcementOrderData.EnforcementOrders.Count(e =>
-                e.GetIsPublic && e.IsProposedOrder && e.CommentPeriodClosesDate >= DateTime.Today));
+            var expectedCount = EnforcementOrderData.EnforcementOrders.Count(e =>
+                e.GetIsPublic && e.IsProposedOrder && e.CommentPeriodClosesDate >= DateTime.Today);
+            result.Should().HaveCount(expectedCount);
             result[0].Should().BeEquivalentTo(ResourceHelper.GetEnforcementOrderSummaryView(order.Id));
         }
     }
@@ -43,10 +44,10 @@ public class ListReportsTests
 
         using (new AssertionScope())
         {
-            result.Count.Should().Be(EnforcementOrderData.EnforcementOrders
-                .Count(e => e.GetIsPublicExecutedOrder
-                            && e.ExecutedOrderPostedDate >= DateUtils.MostRecentMonday()
-                            && e.ExecutedOrderPostedDate <= DateTime.Today));
+            var expectedCount = EnforcementOrderData.EnforcementOrders.Count(e => e.GetIsPublicExecutedOrder
+                && e.ExecutedOrderPostedDate >= DateUtils.MostRecentMonday()
+                && e.ExecutedOrderPostedDate <= DateTime.Today);
+            result.Should().HaveCount(expectedCount);
             result[0].Should().BeEquivalentTo(ResourceHelper.GetEnforcementOrderSummaryView(order.Id));
         }
     }
@@ -60,8 +61,9 @@ public class ListReportsTests
 
         using (new AssertionScope())
         {
-            result.Count.Should().Be(EnforcementOrderData.EnforcementOrders
-                .Count(e => !e.Deleted && e.PublicationStatus == EnforcementOrder.PublicationState.Draft));
+            var expected = EnforcementOrderData.EnforcementOrders.Count(e =>
+                !e.Deleted && e.PublicationStatus == EnforcementOrder.PublicationState.Draft);
+            result.Should().HaveCount(expected);
             result[0].Should().BeEquivalentTo(
                 ResourceHelper.GetEnforcementOrderAdminSummaryView(EnforcementOrderData.EnforcementOrders
                     .OrderBy(e => e.ExecutedDate ?? e.ProposedOrderPostedDate)
@@ -82,7 +84,8 @@ public class ListReportsTests
 
         using (new AssertionScope())
         {
-            result.Count.Should().Be(EnforcementOrderData.EnforcementOrders.AsQueryable().FilterForPending().Count());
+            var expectedCount = EnforcementOrderData.EnforcementOrders.AsQueryable().FilterForPending().Count();
+            result.Should().HaveCount(expectedCount);
             result[0].Should().BeEquivalentTo(ResourceHelper.GetEnforcementOrderAdminSummaryView(order.Id));
         }
     }

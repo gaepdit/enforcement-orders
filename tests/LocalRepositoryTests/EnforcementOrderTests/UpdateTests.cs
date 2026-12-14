@@ -1,6 +1,7 @@
 using Enfo.Domain.Attachments;
 using Enfo.Domain.EnforcementOrders.Entities;
 using Enfo.Domain.EnforcementOrders.Resources;
+using Enfo.Domain.Utils;
 using Enfo.LocalRepository.Repositories;
 
 namespace LocalRepositoryTests.EnforcementOrderTests;
@@ -11,11 +12,10 @@ public class UpdateTests
     // Sample data for update
     private static EnforcementOrderUpdate GetUpdateResource(EnforcementOrder order) => new()
     {
-        Id = order.Id,
         Cause = order.Cause,
         County = order.County,
         Requirements = order.Requirements,
-        ExecutedDate = order.ExecutedDate,
+        ExecutedDate = order.ExecutedDate.ToDateOnly(),
         FacilityName = order.FacilityName,
         HearingDate = order.HearingDate,
         HearingLocation = order.HearingLocation,
@@ -29,10 +29,10 @@ public class UpdateTests
         IsExecutedOrder = order.IsExecutedOrder,
         IsHearingScheduled = order.IsHearingScheduled,
         LegalAuthorityId = order.LegalAuthorityId,
-        CommentPeriodClosesDate = order.CommentPeriodClosesDate,
-        ExecutedOrderPostedDate = order.ExecutedOrderPostedDate,
-        ProposedOrderPostedDate = order.ProposedOrderPostedDate,
-        HearingCommentPeriodClosesDate = order.HearingCommentPeriodClosesDate,
+        CommentPeriodClosesDate = order.CommentPeriodClosesDate.ToDateOnly(),
+        ExecutedOrderPostedDate = order.ExecutedOrderPostedDate.ToDateOnly(),
+        ProposedOrderPostedDate = order.ProposedOrderPostedDate.ToDateOnly(),
+        HearingCommentPeriodClosesDate = order.HearingCommentPeriodClosesDate.ToDateOnly(),
     };
 
     [Test]
@@ -44,7 +44,7 @@ public class UpdateTests
 
         using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
 
-        await repository.UpdateAsync(resource);
+        await repository.UpdateAsync(original.Id, resource);
 
         var expectedItem = new EnforcementOrderAdminSummaryView(original);
         var updatedItem = await repository.GetAdminViewAsync(original.Id);
@@ -59,7 +59,7 @@ public class UpdateTests
 
         using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
 
-        await repository.UpdateAsync(resource);
+        await repository.UpdateAsync(original.Id, resource);
 
         var expectedItem = new EnforcementOrderAdminSummaryView(original);
         var updatedItem = await repository.GetAdminViewAsync(original.Id);
@@ -76,7 +76,7 @@ public class UpdateTests
         var action = async () =>
         {
             using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
-            await repository.UpdateAsync(resource);
+            await repository.UpdateAsync(original.Id, resource);
         };
 
         await action.Should().ThrowAsync<ArgumentException>();
@@ -86,16 +86,17 @@ public class UpdateTests
     public async Task WithMissingId_ThrowsException()
     {
         var original = new EnforcementOrderAdminView(EnforcementOrderData.EnforcementOrders[0]);
-        var resource = new EnforcementOrderUpdate(original) { Id = -1 };
+        var resource = new EnforcementOrderUpdate(original);
+        const int id = -1;
 
         var action = async () =>
         {
             using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
-            await repository.UpdateAsync(resource);
+            await repository.UpdateAsync(id, resource);
         };
 
         (await action.Should().ThrowAsync<ArgumentException>())
-            .WithMessage($"ID ({resource.Id}) not found. (Parameter 'resource')")
+            .WithMessage($"ID ({id}) not found. (Parameter 'resource')")
             .And.ParamName.Should().Be(nameof(resource));
     }
 
@@ -108,7 +109,7 @@ public class UpdateTests
         var action = async () =>
         {
             using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
-            await repository.UpdateAsync(resource);
+            await repository.UpdateAsync(original.Id, resource);
         };
 
         (await action.Should().ThrowAsync<ArgumentException>())

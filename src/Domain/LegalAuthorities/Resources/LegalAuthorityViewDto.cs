@@ -1,0 +1,19 @@
+﻿namespace Enfo.Domain.LegalAuthorities.Resources;
+
+public class LegalAuthorityViewDto
+{
+    public LegalAuthorityViewDto([NotNull] LegalAuthority item)
+    {
+        Guard.NotNull(item);
+
+        Id = item.Id;
+        Active = item.Active;
+        AuthorityName = item.AuthorityName;
+    }
+
+    public int Id { get; }
+    public bool Active { get; }
+
+    [DisplayName("Legal Authority Name")]
+    public string AuthorityName { get; init; }
+}

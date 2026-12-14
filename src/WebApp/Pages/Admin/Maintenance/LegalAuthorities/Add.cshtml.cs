@@ -1,39 +1,34 @@
-﻿using Enfo.Domain.LegalAuthorities.Repositories;
+﻿using Enfo.Domain.Identity;
+using Enfo.Domain.LegalAuthorities;
 using Enfo.Domain.LegalAuthorities.Resources;
-using Enfo.Domain.Users;
 using Enfo.WebApp.Models;
-using Enfo.WebApp.Platform.RazorHelpers;
+using Enfo.WebApp.Platform.PageModelHelpers;
 using FluentValidation;
 
 namespace Enfo.WebApp.Pages.Admin.Maintenance.LegalAuthorities;
 
 [Authorize(Roles = AppRole.SiteMaintenance)]
-public class Add : PageModel
+public class AddModel : PageModel
 {
     [BindProperty]
-    public LegalAuthorityCommand Item { get; init; }
+    public LegalAuthorityCreateDto Item { get; init; } = null!;
 
     public static MaintenanceOption ThisOption => MaintenanceOption.LegalAuthority;
 
     [TempData]
     public int HighlightId { get; set; }
 
-    public static void OnGet()
-    {
-        // Method intentionally left empty.
-    }
-
     public async Task<IActionResult> OnPostAsync(
         [FromServices] ILegalAuthorityRepository repository,
-        [FromServices] IValidator<LegalAuthorityCommand> validator)
+        [FromServices] IValidator<LegalAuthorityCreateDto> validator,
+        CancellationToken token = default)
     {
         await validator.ApplyValidationAsync(Item, ModelState);
         if (!ModelState.IsValid) return Page();
 
-        var id = await repository.CreateAsync(Item);
+        HighlightId = await repository.CreateAsync(Item, token).ConfigureAwait(false);
 
-        HighlightId = id;
-        TempData.SetDisplayMessage(Context.Success, $"{Item.AuthorityName} successfully added.");
+        TempData.SetDisplayMessage(DisplayMessage.AlertContext.Success, $"{Item.AuthorityName} successfully added.");
         return RedirectToPage("Index");
     }
 }

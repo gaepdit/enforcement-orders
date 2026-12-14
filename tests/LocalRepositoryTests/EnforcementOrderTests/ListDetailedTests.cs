@@ -61,8 +61,8 @@ public class ListDetailedTests
         var spec = new EnforcementOrderSpec
         {
             Facility = "Date Range Test",
-            FromDate = new DateTime(999, 3, 1,0,0,0,DateTimeKind.Local),
-            TillDate = new DateTime(999, 4, 1,0,0,0,DateTimeKind.Local),
+            FromDate = new DateOnly(999, 3, 1),
+            TillDate = new DateOnly(999, 4, 1),
         };
         using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
 
@@ -71,7 +71,7 @@ public class ListDetailedTests
         using (new AssertionScope())
         {
             result.TotalCount.Should().Be(0);
-            result.Items.Count.Should().Be(0);
+            result.Items.Should().BeEmpty();
             result.PageNumber.Should().Be(1);
         }
     }
@@ -82,7 +82,7 @@ public class ListDetailedTests
         var spec = new EnforcementOrderSpec
         {
             Facility = "Date Range Test",
-            FromDate = new DateTime(999, 1, 1,0,0,0,DateTimeKind.Local),
+            FromDate = new DateOnly(999, 1, 1),
         };
         using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
 
@@ -96,7 +96,7 @@ public class ListDetailedTests
         using (new AssertionScope())
         {
             result.TotalCount.Should().Be(expectedList.Count);
-            result.Items.Count.Should().Be(expectedList.Count);
+            result.Items.Should().HaveCount(expectedList.Count);
             result.Items.Should().BeEquivalentTo(expectedList);
             result.PageNumber.Should().Be(1);
         }
@@ -108,7 +108,7 @@ public class ListDetailedTests
         var spec = new EnforcementOrderSpec
         {
             Facility = "Date Range Test",
-            TillDate = new DateTime(999, 6, 1,0,0,0,DateTimeKind.Local),
+            TillDate = new DateOnly(999, 6, 1),
         };
         using var repository = new LocalEnforcementOrderRepository(Substitute.For<IAttachmentStore>());
 
@@ -122,7 +122,7 @@ public class ListDetailedTests
         using (new AssertionScope())
         {
             result.TotalCount.Should().Be(expectedList.Count);
-            result.Items.Count.Should().Be(expectedList.Count);
+            result.Items.Should().HaveCount(expectedList.Count);
             result.Items.Should().BeEquivalentTo(expectedList);
             result.PageNumber.Should().Be(1);
         }

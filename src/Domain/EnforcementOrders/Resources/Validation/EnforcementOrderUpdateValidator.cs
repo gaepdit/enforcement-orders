@@ -3,12 +3,16 @@ using FluentValidation;
 
 namespace Enfo.Domain.EnforcementOrders.Resources.Validation;
 
-public class EnforcementOrderUpdateValidator : BaseEnforcementOrderValidator<EnforcementOrderUpdate>
+public class EnforcementOrderUpdateValidator : AbstractValidator<EnforcementOrderUpdate>
 {
-    public EnforcementOrderUpdateValidator(IEnforcementOrderRepository repository) : base(repository)
+    private readonly IEnforcementOrderRepository _repository;
+
+    public EnforcementOrderUpdateValidator(IEnforcementOrderRepository repository)
     {
+        _repository = repository;
         RuleFor(e => e.OrderNumber)
-            .MustAsync(async (e, orderNumber, _) => await NotDuplicateOrderNumber(orderNumber, e.Id).ConfigureAwait(false))
+            .MustAsync(async (_, orderNumber, context, token) =>
+                await NotDuplicateOrderNumber(orderNumber, context, token).ConfigureAwait(false))
             .WithMessage(e => $"An Order with the same number ({e.OrderNumber.Trim()}) already exists.");
 
         RuleFor(e => e.IsProposedOrder)
@@ -61,4 +65,9 @@ public class EnforcementOrderUpdateValidator : BaseEnforcementOrderValidator<Enf
                 .NotNull().WithMessage("A contact for hearings is required if a hearing is scheduled.");
         });
     }
+
+    private async Task<bool> NotDuplicateOrderNumber(string orderNumber,
+        ValidationContext<EnforcementOrderUpdate> context, CancellationToken token) =>
+        !await _repository.OrderNumberExistsAsync(orderNumber?.Trim(), context.RootContextData["Id"] as int?, token)
+            .ConfigureAwait(false);
 }

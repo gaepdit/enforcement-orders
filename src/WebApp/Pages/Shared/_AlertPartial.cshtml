@@ -1,16 +1,30 @@
-﻿@model Enfo.WebApp.Models.DisplayMessage
-
+﻿@using Enfo.WebApp.Models
+@model Enfo.WebApp.Models.DisplayMessage?
 @if (Model != null)
 {
-    <div class="usa-alert @Model.AlertClass">
-        @if (Model.ShowCloseButton)
+    <div class="alert @Model.AlertClass alert-dismissible fade show d-flex align-items-center" role="alert">
+        @switch (Model.Context)
         {
-            <button type="button" class="usa-button  usa-button-gray gaepd-button-closealert" aria-label="Close alert">
-                <span aria-hidden="true">×</span>
-            </button>
+            case DisplayMessage.AlertContext.Success:
+                <partial name="Shared/_AppIconsPartial" model="@AppIcon.CheckIcon" />
+                break;
+
+            case DisplayMessage.AlertContext.Info:
+                <partial name="Shared/_AppIconsPartial" model="@AppIcon.InfoIcon" />
+                break;
+
+            case DisplayMessage.AlertContext.Danger:
+            case DisplayMessage.AlertContext.Warning:
+                <partial name="Shared/_AppIconsPartial" model="@AppIcon.WarningIcon" />
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException();
         }
-        <div class="usa-alert-body">
-            <p class="usa-alert-text">@Model.Message</p>
+
+        <div class="ms-3">
+            @Model.Message
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     </div>
 }

@@ -1,7 +1,7 @@
 using Enfo.Domain.EnforcementOrders.Repositories;
 using Enfo.Domain.EnforcementOrders.Resources;
 using Enfo.Domain.EnforcementOrders.Specs;
-using Enfo.Domain.LegalAuthorities.Repositories;
+using Enfo.Domain.LegalAuthorities;
 using Enfo.Domain.LegalAuthorities.Resources;
 using Enfo.Domain.Pagination;
 using Enfo.WebApp.Pages;
@@ -18,16 +18,16 @@ public class SearchTests
         var orderRepo = Substitute.For<IEnforcementOrderRepository>();
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
         legalRepo.ListAsync().Returns(ResourceHelper.GetLegalAuthorityViewList());
-        var page = new Search(orderRepo, legalRepo);
+        var page = new SearchModel(orderRepo, legalRepo);
 
         await page.OnGetAsync();
 
         using (new AssertionScope())
         {
-            page.Spec.Should().BeEquivalentTo(new EnforcementOrderSpec());
+            page.Spec.Should().BeNull();
             var expectedLegal = new SelectList(ResourceHelper.GetLegalAuthorityViewList(),
-                nameof(LegalAuthorityView.Id),
-                nameof(LegalAuthorityView.AuthorityName));
+                nameof(LegalAuthorityViewDto.Id),
+                nameof(LegalAuthorityViewDto.AuthorityName));
             page.LegalAuthoritiesSelectList.Should().BeEquivalentTo(expectedLegal);
             page.ShowResults.Should().BeFalse();
         }
@@ -42,17 +42,17 @@ public class SearchTests
         orderRepo.ListAsync(Arg.Any<EnforcementOrderSpec>(), Arg.Any<PaginationSpec>()).Returns(expectedOrders);
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
         legalRepo.ListAsync().Returns(ResourceHelper.GetLegalAuthorityViewList());
-        var page = new Search(orderRepo, legalRepo);
+        var page = new SearchModel(orderRepo, legalRepo);
 
         await page.OnGetSearchAsync(new EnforcementOrderSpec());
 
         using (new AssertionScope())
         {
             page.Spec.Should().BeEquivalentTo(new EnforcementOrderSpec());
-            page.OrdersList.Should().BeEquivalentTo(expectedOrders);
+            page.SearchResults.Should().BeEquivalentTo(expectedOrders);
             var expectedLegal = new SelectList(ResourceHelper.GetLegalAuthorityViewList(),
-                nameof(LegalAuthorityView.Id),
-                nameof(LegalAuthorityView.AuthorityName));
+                nameof(LegalAuthorityViewDto.Id),
+                nameof(LegalAuthorityViewDto.AuthorityName));
             page.LegalAuthoritiesSelectList.Should().BeEquivalentTo(expectedLegal);
             page.ShowResults.Should().BeTrue();
         }
@@ -67,17 +67,17 @@ public class SearchTests
         orderRepo.ListAsync(Arg.Any<EnforcementOrderSpec>(), Arg.Any<PaginationSpec>()).Returns(expectedOrders);
         var legalRepo = Substitute.For<ILegalAuthorityRepository>();
         legalRepo.ListAsync().Returns(ResourceHelper.GetLegalAuthorityViewList());
-        var page = new Search(orderRepo, legalRepo);
+        var page = new SearchModel(orderRepo, legalRepo);
 
         await page.OnGetSearchAsync(new EnforcementOrderSpec());
 
         using (new AssertionScope())
         {
             page.Spec.Should().BeEquivalentTo(new EnforcementOrderSpec());
-            page.OrdersList.Should().BeEquivalentTo(expectedOrders);
+            page.SearchResults.Should().BeEquivalentTo(expectedOrders);
             var expectedLegal = new SelectList(ResourceHelper.GetLegalAuthorityViewList(),
-                nameof(LegalAuthorityView.Id),
-                nameof(LegalAuthorityView.AuthorityName));
+                nameof(LegalAuthorityViewDto.Id),
+                nameof(LegalAuthorityViewDto.AuthorityName));
             page.LegalAuthoritiesSelectList.Should().BeEquivalentTo(expectedLegal);
             page.ShowResults.Should().BeTrue();
         }
