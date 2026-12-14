@@ -76,6 +76,7 @@ internal static class SecurityHeaders
             .ReportSample();
         builder.AddImgSrc().Self().Data();
         builder.AddConnectSrc().Self()
+            .From(AppSettings.OrgNotificationsApiUrl!)
             .From("https://browser-intake-us3-datadoghq.com");
         builder.AddFontSrc().Self();
         builder.AddFormAction().Self()
