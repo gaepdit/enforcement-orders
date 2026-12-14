@@ -206,13 +206,13 @@
 
 @section Scripts
 {
-    <script>
+    <script asp-add-nonce>
         fetch('@AppSettings.OrgNotificationsApiUrl/current-as-html')
             .then(response => response.text())
             .then(html => {
                 const insert = document.querySelector("#notifications");
                 insert.insertAdjacentHTML('afterbegin', html);
             })
-            .catch(error => console.error('Error:', error));
+            .catch(error => console.error('Error: ', error));
     </script>
 }
