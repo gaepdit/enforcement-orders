@@ -26,10 +26,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="../../README.md" />
-    </ItemGroup>
-
-    <ItemGroup>
         <Content Update="libman.json">
             <CopyToOutputDirectory>Never</CopyToOutputDirectory>
             <CopyToPublishDirectory>Never</CopyToPublishDirectory>
