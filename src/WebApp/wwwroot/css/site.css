@@ -325,16 +325,12 @@ footer a[target]::after, a[target].no-external-link::after {
 /* Notifications 
 -------------------------------------------------- */
 .gaepdit-notifications {
-    --bs-link-color-rgb: var(--callout-link);
-    --callout-color: var(--bs-warning-text-emphasis);
-    --callout-bg: var(--bs-warning-bg-subtle);
-    --callout-border: var(--bs-warning-border-subtle);
     padding: 1.25rem;
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
-    color: var(--callout-color, inherit);
-    background-color: var(--callout-bg, var(--bs-gray-200));
-    border-left: 0.25rem solid var(--callout-border, var(--bs-gray-400));
+    color: var(--bs-warning-text-emphasis, inherit);
+    background-color: var(--bs-warning-bg-subtle, var(--bs-gray-200));
+    border-left: 0.25rem solid var(--bs-warning-border-subtle, var(--bs-gray-400));
 }
 
 .gaepdit-notifications ul {
