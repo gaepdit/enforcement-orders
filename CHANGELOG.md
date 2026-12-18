@@ -1,7 +1,7 @@
 # Changelog
 
-## [vNext] - 2026-??-??
+## [2026.12.18] - 2026-12-18
 
-This update includes a complete overhaul of the design library.
+This update features a complete overhaul of the design library.
 
-[2026.11.17]: https://github.com/gaepdit/complaint-tracking/releases/tag/v2026.11.17
+[2026.12.18]: https://github.com/gaepdit/complaint-tracking/releases/tag/v2026.12.18

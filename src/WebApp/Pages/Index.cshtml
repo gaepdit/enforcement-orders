@@ -157,7 +157,6 @@
             .then(html => {
                 const insert = document.querySelector("#notifications");
                 insert.insertAdjacentHTML('afterbegin', html);
-            })
-            .catch(error => console.error('Error: ', error));
+            }).catch(error => console.error('Error: ', error));
     </script>
 }
