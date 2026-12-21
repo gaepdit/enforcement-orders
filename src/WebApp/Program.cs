@@ -1,6 +1,5 @@
 using Enfo.Domain;
 using Enfo.WebApp.Platform.AppConfiguration;
-using Enfo.WebApp.Platform.OrgNotifications;
 using Enfo.WebApp.Platform.Settings;
 using ZLogger;
 
@@ -33,7 +32,6 @@ await builder.ConfigureFileStorage();
 builder.Services
     .AddApiDocumentation()
     .AddWebOptimizer()
-    .AddOrgNotifications()
     .RegisterServices();
 
 // Build the application.

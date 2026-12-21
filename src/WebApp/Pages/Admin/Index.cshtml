@@ -8,7 +8,6 @@
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
-<div id="notifications"></div>
 
 <h1>@ViewData["Title"]</h1>
 
@@ -210,7 +209,7 @@
         fetch('@AppSettings.OrgNotificationsApiUrl/current-as-html')
             .then(response => response.text())
             .then(html => {
-                const insert = document.querySelector("#notifications");
+                const insert = document.querySelector("#main-content .container:first-child");
                 insert.insertAdjacentHTML('afterbegin', html);
             }).catch(error => console.error('Error: ', error));
     </script>
