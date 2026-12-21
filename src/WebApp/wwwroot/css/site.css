@@ -341,7 +341,6 @@ footer a[target]::after, a[target].no-external-link::after {
     margin: .5rem 0 0;
 }
 
-
 /* Banner for test site
 -------------------------------------------------- */
 .banner-test-site {
